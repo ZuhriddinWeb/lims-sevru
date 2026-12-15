@@ -13,16 +13,19 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $query = User::query()->with(['role', 'laboratory', 'laboratoryGroup']);
+        $query = User::query()->with($this->relations());
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%$search%")
                   ->orWhere('username', 'like', "%$search%")
                   ->orWhere('email', 'like', "%$search%")
                   ->orWhere('phone', 'like', "%$search%");
+                if ($this->hasProfileColumns()) {
+                    $q->orWhere('employee_number', 'like', "%$search%"); // [P49]
+                }
             });
         }
-        foreach (['role_id', 'laboratory_id'] as $f) {
+        foreach (array_merge(['role_id', 'laboratory_id'], $this->hasProfileColumns() ? ['receive_point_id'] : []) as $f) {
             if ($request->filled($f)) {
                 $query->where($f, $request->input($f));
             }
@@ -35,7 +38,46 @@ class UserController extends Controller
 
     public function show(User $user)
     {
-        return $user->load(['role', 'laboratory', 'laboratoryGroup']);
+        return $user->load($this->relations());
+    }
+
+    /** [P49] Migratsiya bajarilganmi: tabel raqami, ish joyi, kiosk PIN */
+    private function hasProfileColumns(): bool
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('users', 'employee_number');
+    }
+
+    private function relations(): array
+    {
+        return array_merge(['role', 'laboratory', 'laboratoryGroup'], $this->hasProfileColumns() ? ['receivePoint'] : []);
+    }
+
+    /** [P49] Profil maydonlari qoidalari */
+    private function profileRules(?int $id = null): array
+    {
+        if (! $this->hasProfileColumns()) {
+            return [];
+        }
+
+        return [
+            'employee_number'  => ['nullable', 'string', 'max:30', \Illuminate\Validation\Rule::unique('users', 'employee_number')->ignore($id)],
+            'receive_point_id' => ['nullable', 'integer', 'exists:receive_points,id'],
+            'kiosk_pin'        => ['nullable', 'string', 'regex:/^\d{4,6}$/'],
+            'kiosk_pin_clear'  => ['nullable', 'boolean'],
+        ];
+    }
+
+    /** [P49] PIN — faqat xesh; bo'sh yuborilsa o'zgarmaydi; kiosk_pin_clear — o'chiradi */
+    private function applyPin(User $user, array $data): void
+    {
+        if (! $this->hasProfileColumns()) {
+            return;
+        }
+        if (! empty($data['kiosk_pin_clear'])) {
+            $user->forceFill(['kiosk_pin' => null, 'kiosk_pin_set_at' => null])->save();
+        } elseif (! empty($data['kiosk_pin'])) {
+            $user->forceFill(['kiosk_pin' => \Illuminate\Support\Facades\Hash::make($data['kiosk_pin']), 'kiosk_pin_set_at' => now()])->save();
+        }
     }
 
     public function store(Request $request)
@@ -64,9 +106,13 @@ class UserController extends Controller
             'laboratory_id'       => ['nullable', 'exists:laboratories,id'],
             'laboratory_group_id' => ['nullable', 'exists:laboratory_groups,id'],
             'is_active'           => ['nullable', 'boolean'],
-        ]);
-        $user = User::create($data);
-        $this->logActivity('created', $user, \Illuminate\Support\Arr::except($data, ['password']), "Foydalanuvchi qo'shildi: {$user->username}");
+        ] + $this->profileRules());
+        if (isset($data['employee_number'])) {
+            $data['employee_number'] = trim($data['employee_number']) ?: null;
+        }
+        $user = User::create(\Illuminate\Support\Arr::except($data, ['kiosk_pin', 'kiosk_pin_clear']));
+        $this->applyPin($user, $data);
+        $this->logActivity('created', $user, \Illuminate\Support\Arr::except($data, ['password', 'kiosk_pin']), "Foydalanuvchi qo'shildi: {$user->username}");
         return response()->json($this->show($user), 201);
     }
 
@@ -83,12 +129,16 @@ class UserController extends Controller
             'laboratory_id'       => ['nullable', 'exists:laboratories,id'],
             'laboratory_group_id' => ['nullable', 'exists:laboratory_groups,id'],
             'is_active'           => ['nullable', 'boolean'],
-        ]);
+        ] + $this->profileRules($user->id));
+        if (array_key_exists('employee_number', $data)) {
+            $data['employee_number'] = trim((string) $data['employee_number']) ?: null;
+        }
         if (empty($data['password'])) {
             unset($data['password']);
         }
-        $user->update($data);
-        $this->logActivity('updated', $user, \Illuminate\Support\Arr::except($data, ['password']), "Foydalanuvchi yangilandi: {$user->username}");
+        $user->update(\Illuminate\Support\Arr::except($data, ['kiosk_pin', 'kiosk_pin_clear']));
+        $this->applyPin($user, $data);
+        $this->logActivity('updated', $user, \Illuminate\Support\Arr::except($data, ['password', 'kiosk_pin']), "Foydalanuvchi yangilandi: {$user->username}");
         return response()->json($this->show($user));
     }
 

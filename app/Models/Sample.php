@@ -18,6 +18,7 @@ class Sample extends Model
         'assigned_group_id', 'state_of_matter', 'status', 'period_month',
         'registered_by', 'registered_at', 'assigned_at',
         'started_at', 'started_by', 'completed_at', 'notes', 'test_profile_id',
+        'sample_type_id', 'sample_state_id', // [P48]
     ];
 
     protected $casts = [
@@ -28,6 +29,25 @@ class Sample extends Model
     ];
 
     protected $appends = ['progress'];
+
+    /** [P53] Maxfiy namuna: manba (nuqta, bo'lim, bo'lim shifri) ruxsati yo'q foydalanuvchiga yashiriladi */
+    public function toArray()
+    {
+        $a = parent::toArray();
+
+        return class_exists(\App\Services\Ciphers\Confidential::class) ? \App\Services\Ciphers\Confidential::mask($a, $this) : $a;
+    }
+
+    /** [P48] Namuna turi va haqiqiy holati */
+    public function sampleType(): BelongsTo
+    {
+        return $this->belongsTo(SampleType::class);
+    }
+
+    public function sampleState(): BelongsTo
+    {
+        return $this->belongsTo(SampleState::class);
+    }
 
     public function customerGroup(): BelongsTo
     {

@@ -45,7 +45,7 @@ function resetForm(row = null) {
   Object.keys(form).forEach((k) => delete form[k])
   allFields.value.forEach((f) => {
     let v = row ? row[f.key] : (f.default ?? null)
-    if (f.type === 'multiselect' || f.type === 'ordered-multi') { // [P42] tartibli ham
+    if (f.type === 'multiselect' || f.type === 'ordered-multi' || f.type === 'checks') { // [P42] tartibli, [P48] galochkalar ham
       v = row && f.fromRelation
         ? (row[f.fromRelation] ?? []).map((x) => f.relationKey ? Number(x[f.relationKey]) : x.id)
         : (Array.isArray(v) ? v : [])
@@ -67,6 +67,11 @@ function onFieldInput(f, v) {
   }
 }
 
+// [P48] Resurs saqlangach/o'chirilgach formalardagi ro'yxatlar yangilanadi (masalan, namuna turlari)
+function invalidateCatalogs() {
+  ;(props.resource.invalidates ?? []).forEach((name) => catalogStore.invalidate(name))
+}
+
 function openCreate() {
   editing.value = null
   resetForm(null)
@@ -84,6 +89,7 @@ async function submit() {
   if (props.resource.beforeSave) props.resource.beforeSave(payload, editing.value)
   try {
     const saved = await crud.save(payload, editing.value?.id ?? null)
+    invalidateCatalogs()
     formOpen.value = false
     emit('saved', saved)
   } catch { /* xatolar formada ko'rsatiladi */ }
@@ -100,6 +106,7 @@ function askDelete(row) {
 
 async function confirmDelete() {
   await crud.remove(target.value.id)
+  invalidateCatalogs()
   confirmOpen.value = false
   emit('deleted', target.value)
   target.value = null

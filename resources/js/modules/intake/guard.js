@@ -13,6 +13,7 @@ export const PORTAL_PAGES = [
   'portal-svodka', // [P29] Svodka
   'portal-templates', 'portal-template-new', 'portal-template', // [P33] Shablonlarim
   'portal-schedule', 'portal-schedule-new', 'portal-schedule-edit', 'portal-schedule-run', 'portal-schedule-day', // [P36] Grafigim
+  'kiosk', 'agent-routes', // [P50] kiosk; buyurtmachi mas'uli — yo'nalishlar va agentlar
 ]
 
 export function isPortalUser(user) {

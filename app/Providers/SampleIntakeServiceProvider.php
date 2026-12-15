@@ -55,6 +55,30 @@ class SampleIntakeServiceProvider extends ServiceProvider
         if (class_exists(\App\Providers\CentralLinkServiceProvider::class)) {
             $this->app->register(\App\Providers\CentralLinkServiceProvider::class);
         }
+        // [P48] Namuna turlari va holatlari
+        if (class_exists(\App\Providers\SampleTypesServiceProvider::class)) {
+            $this->app->register(\App\Providers\SampleTypesServiceProvider::class);
+        }
+        // [P49] Qabul nuqtalari va foydalanuvchi profili
+        if (class_exists(\App\Providers\ReceivePointsServiceProvider::class)) {
+            $this->app->register(\App\Providers\ReceivePointsServiceProvider::class);
+        }
+        // [P50] Kiosk, yo'nalishlar va agentlar
+        if (class_exists(\App\Providers\AgentsServiceProvider::class)) {
+            $this->app->register(\App\Providers\AgentsServiceProvider::class);
+        }
+        // [P51] Nazorat rejalari (rejali oqim) va smena navbati
+        if (class_exists(\App\Providers\ControlServiceProvider::class)) {
+            $this->app->register(\App\Providers\ControlServiceProvider::class);
+        }
+        // [P52] Jurnal raqami, profil me'yorlari, sozlama importi
+        if (class_exists(\App\Providers\JournalNormsServiceProvider::class)) {
+            $this->app->register(\App\Providers\JournalNormsServiceProvider::class);
+        }
+        // [P53] Shifrlar, yorliqlar, maxfiy namunalar
+        if (class_exists(\App\Providers\CiphersServiceProvider::class)) {
+            $this->app->register(\App\Providers\CiphersServiceProvider::class);
+        }
 
         $this->app->scoped(CustomerPortal::class);
         $this->app->scoped(SampleLedger::class);

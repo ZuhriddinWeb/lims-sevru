@@ -136,6 +136,10 @@ class AuthController extends Controller
             ] : null,
             'laboratory'         => $user->laboratory,
             'laboratory_group'   => $user->laboratoryGroup,
+            // [P49] tabel raqami, ish joyi (qabul nuqtasi), foto
+            'employee_number'    => $user->getAttribute('employee_number'),
+            'receive_point'      => \App\Services\ReceivePoints\ReceivePoints::brief(\App\Services\ReceivePoints\ReceivePoints::userPoint($user)),
+            'photo_url'          => $user->photo_url,
             'permissions'        => $user->permissionNames(),
         ];
     }

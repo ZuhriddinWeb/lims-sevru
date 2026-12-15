@@ -152,6 +152,7 @@ export default {
   },
 
   sample: {
+    stateFromType: 'From the states of the selected type; physical state is filled automatically',
     title: 'Samples',
     subtitle: 'Registration, hand-off and test results',
     one: 'Sample',
@@ -338,6 +339,20 @@ export default {
   },
 
   user: {
+    // [P49] profile
+    profileSection: 'Profile: employee no., workplace, kiosk',
+    employeeNumber: 'Employee number',
+    employeeNumberHint: 'For kiosk sign-in and signatures on sheets; must be unique',
+    receivePoint: 'Workplace (receiving point)',
+    receivePointHint: 'Requests sent to this point are visible to the employee',
+    kioskPin: 'Kiosk PIN (4–6 digits)',
+    kioskPinHint: 'Fill in only to set a new PIN; empty keeps the current one',
+    kioskPinClear: 'Remove PIN',
+    photo: 'Photo',
+    photoHint: 'JPG, PNG or WEBP, up to 3 MB. Used to recognise the employee at the kiosk and on signature cards',
+    photoUpload: 'Upload photo',
+    photoSaved: 'Photo saved',
+    photoError: 'Could not save the photo',
     title: 'Users',
     subtitle: 'Laboratory staff and their access',
     one: 'User',
@@ -453,6 +468,12 @@ export default {
   },
 
   profile: {
+    sampleType: 'Sample type',
+    sampleTypeHint: 'Reports group “all analyses of this type” by it',
+    sampleState: 'State',
+    sampleStateHint: 'Only the states of the selected type; a single one is set automatically',
+    noType: 'Not assigned',
+    untypedOnly: 'Without a type only',
     groups: 'Groups in charge',
     groupsHint: 'In order: the 1st group is picked in requests automatically (if inactive — the next)',
     groupsAdd: 'Add group',
@@ -471,6 +492,57 @@ export default {
     elements: 'Elements to determine',
     apply: 'Apply profile',
     applied: 'Elements taken from the profile',
+  },
+
+  // [P48] Sample types and states
+  sampleType: {
+    title: 'Sample types',
+    subtitle: 'Pulp, ore, cake, water … and the states they are received in',
+    one: 'Sample type',
+    create: 'New type',
+    name: 'Name',
+    states: 'Accepted states',
+    statesHint: 'Test profiles and samples offer only the checked states; a single one is selected automatically',
+    noStates: 'No states — add them in “Sample states” first',
+    defaultAmount: 'Usual amount',
+    hazard: 'Hazard note',
+    hazardPlaceholder: 'E.g. cyanide — handle with care',
+    codeHint: 'Leave empty to generate from the name',
+    assignTitle: 'Assign types',
+    assignSubtitle: 'Profiles without a sample type. Suggestions come from profile names — check and save',
+    candidates: 'New type candidates',
+    candidatesHint: 'These words repeat in several profile names. Click to create the type and refresh suggestions',
+    allTyped: 'All profiles have a sample type',
+    suggested: 'Suggested from name',
+    assignSave: 'Save ({n})',
+    assigned: 'Type assigned to {n} profiles',
+    created: 'Type “{name}” created',
+    loadError: 'Could not load',
+    saveError: 'Could not save',
+  },
+  sampleState: {
+    title: 'Sample states',
+    subtitle: 'Liquid, pulp, solid, powder …',
+    one: 'Sample state',
+    create: 'New state',
+    matter: 'Physical state',
+    matterHint: 'The legacy “Physical state” field is filled from this automatically',
+  },
+
+  // [P49] Receiving points
+  receivePoint: {
+    title: 'Receiving points',
+    subtitle: 'Room or building where samples are received; one point can serve several groups',
+    one: 'Receiving point',
+    create: 'New point',
+    namePlaceholder: 'E.g. BIOX building, room 2',
+    place: 'Building, room',
+    building: 'Building',
+    room: 'Room',
+    groups: 'Receives for groups',
+    groupsHint: 'A submitted request gets the group’s first active point automatically',
+    workHours: 'Working hours',
+    workHoursPlaceholder: 'E.g. 08:00–20:00 daily',
   },
 
   report: {

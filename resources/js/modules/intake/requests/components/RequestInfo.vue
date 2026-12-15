@@ -10,6 +10,8 @@ import '../i18n'
 import '../../svodka/i18n' // [P29]
 import '../i18nP39' // [P39]
 import '../i18nP42' // [P42]
+import '../i18nP49' // [P49] qabul nuqtasi
+import { pointText } from '../points'
 
 const props = defineProps({
   request: { type: Object, required: true },
@@ -21,6 +23,7 @@ const r = computed(() => props.request)
 const rows = computed(() => [
   [t('sreq.col.department'), r.value.department ? r.value.department.name + (r.value.department.code ? ` (${r.value.department.code})` : '') : '—'],
   r.value.laboratory_group && [t('sreq.group.label'), nameOf(r.value.laboratory_group, locale.value)], // [P30]
+  r.value.receive_point && [t('sreq.point.label'), pointText(r.value.receive_point, locale.value)], // [P49] namunani qayerga olib borish
   r.value.scheduled_at && [t('sreq.p39.scheduledAt'), formatDateTime(r.value.scheduled_at)], // [P39]
   [t('sreq.info.created'), `${formatDateTime(r.value.created_at)}${r.value.created_by ? ' · ' + r.value.created_by : ''}`],
   r.value.submitted_at && [t('sreq.info.submitted'), `${formatDateTime(r.value.submitted_at)}${r.value.submitted_by ? ' · ' + r.value.submitted_by : ''}`],

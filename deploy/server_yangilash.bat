@@ -82,6 +82,18 @@ call :need database\seeders\SvodkaModuleSeeder.php "seeder: SvodkaModuleSeeder"
 call :need app\Services\Central\CentralLink.php "Paket 44: markaziy portalga uzatish"
 call :need database\seeders\CentralLinkSeeder.php "seeder: CentralLinkSeeder"
 call :need app\Services\Worksheets\PrintStamps.php "Paket 45: varaqda QR va imzo bloki"
+call :need database\migrations\2026_12_08_100000_create_sample_types_tables.php "Paket 48: namuna turlari"
+call :need database\seeders\SampleTypeModuleSeeder.php "seeder: SampleTypeModuleSeeder"
+call :need database\migrations\2026_12_09_100000_create_receive_points_and_user_profile.php "Paket 49: qabul nuqtalari"
+call :need database\seeders\ReceivePointModuleSeeder.php "seeder: ReceivePointModuleSeeder"
+call :need database\migrations\2026_12_10_100000_create_agent_routes_tables.php "Paket 50: kiosk va yo'nalishlar"
+call :need database\seeders\AgentModuleSeeder.php "seeder: AgentModuleSeeder"
+call :need database\migrations\2026_12_11_100000_create_control_plans_tables.php "Paket 51: nazorat rejalari"
+call :need database\seeders\ControlModuleSeeder.php "seeder: ControlModuleSeeder"
+call :need database\migrations\2026_12_12_100000_add_journal_and_norms.php "Paket 52: jurnal raqami va me'yorlar"
+call :need routes\norms.php "Paket 52: me'yorlar marshruti"
+call :need database\migrations\2026_12_13_100000_create_cipher_tables.php "Paket 53: shifrlar"
+call :need database\seeders\CipherModuleSeeder.php "seeder: CipherModuleSeeder"
 call :need app\Console\Commands\LimsUpgrade.php "lims:upgrade"
 call :need app\Console\Commands\InstallState.php "lims:install-state"
 if "%PRE%"=="1" (
@@ -189,7 +201,8 @@ if errorlevel 1 (
 )
 echo.
 echo   Server holatiga qarab 1 tadan 23 tagacha bo'lishi mumkin - ro'yxat SERVERGA_YANGILASH.txt, 4-jadvalda.
-echo   Nomi 2026_10_ yoki 2026_11_ bilan boshlanmagan migratsiya bo'lsa - to'xtating va ichini ko'ring.
+echo   Nomi 2026_10_, 2026_11_ yoki 2026_12_ bilan boshlanmagan migratsiya bo'lsa - to'xtating va ichini ko'ring.
+echo   Paket 48-53: 2026_12_08 ... 2026_12_13 (6 ta) - faqat yangi jadval va ustun qo'shadi.
 set /p GO=Shu migratsiyalar bajarilsinmi? [ha/yoq]:
 if /i not "%GO%"=="ha" (
   echo   To'xtatildi. Sayt texnik rejimda: ochish uchun  php artisan up
@@ -229,11 +242,11 @@ echo.
 echo === 11/12  Tekshirish ===
 php artisan migrate:status | findstr /i "Pending" >nul
 if errorlevel 1 (echo   [ok] Barcha migratsiyalar bajarilgan) else (echo   [!] Bajarilmagan migratsiya qoldi)
-for %%R in (help/status sample-requests portal/requests portal/svodka portal/request-templates portal/contacts portal/schedules request-settings request-control sample-intake/receivers svodka-releases result-analysis insights/desk lab-shifts customer-departments interlab/v1/identity) do (
+for %%R in (help/status sample-requests portal/requests portal/svodka portal/request-templates portal/contacts portal/schedules request-settings request-control sample-intake/receivers svodka-releases result-analysis insights/desk lab-shifts customer-departments interlab/v1/identity control-plans control-board) do (
   php artisan route:list --path=%%R 2>nul | findstr /c:"api/" >nul && (echo   [ok] /api/%%R) || (echo   [X] /api/%%R topilmadi)
 )
 echo.
-echo   Rejalashtirgich - 3 ta vazifa bo'lishi kerak:
+echo   Rejalashtirgich vazifalari - schedules:tick va control:generate bo'lishi kerak:
 php artisan schedule:list
 rem [P39] "LIMS Scheduler" yo'q bo'lsa - o'zi yaratadi (faqat serverning o'zida, Administrator cmd da)
 call :scheduler

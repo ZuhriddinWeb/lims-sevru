@@ -15,7 +15,7 @@ class CustomerDepartment extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['code', 'name', 'contact_person', 'phone', 'notes', 'is_active', 'created_by'];
+    protected $fillable = ['code', 'name', 'contact_person', 'phone', 'notes', 'is_active', 'created_by', 'is_confidential']; // [P53] is_confidential
 
     // SQL Server butun sonlarni satr qilib qaytaradi — JSON'da doim son bo'lsin
     protected $casts = [

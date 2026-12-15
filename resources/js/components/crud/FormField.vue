@@ -213,6 +213,27 @@ watch(() => (props.field.dependsOn ? props.form?.[props.field.dependsOn] : null)
       <div v-if="multiOpen" class="fixed inset-0 z-10" @click="multiOpen = false" />
     </div>
 
+    <!-- [P48] Galochkalar: barcha variantlar ko'rinib turadi (masalan: namuna turi qabul qilinadigan holatlar) -->
+    <div v-else-if="field.type === 'checks'" class="flex flex-wrap gap-2" :data-checks="field.key">
+      <label
+        v-for="o in options" :key="o.value"
+        class="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-[13.5px] cursor-pointer select-none transition-colors"
+        :class="selected.includes(o.value)
+          ? 'border-assay-400 bg-assay-50 dark:bg-assay-900/40 text-assay-700 dark:text-assay-200'
+          : 'border-line text-ink hover:bg-surface-sunken'"
+      >
+        <input type="checkbox" class="sr-only" :checked="selected.includes(o.value)" @change="toggleMulti(o.value)" />
+        <span
+          class="h-4 w-4 rounded border grid place-items-center shrink-0"
+          :class="selected.includes(o.value) ? 'bg-assay-500 border-assay-500 text-white' : 'border-line'"
+        >
+          <Check v-if="selected.includes(o.value)" :size="11" :stroke-width="3" />
+        </span>
+        {{ o.label }}
+      </label>
+      <p v-if="!options.length" class="text-[13px] text-ink-faint">{{ field.emptyKey ? t(field.emptyKey) : '—' }}</p>
+    </div>
+
     <!-- [P42] Tartibli ko'p tanlov: 1, 2, 3 … ↑/↓ bilan tartib -->
     <div v-else-if="field.type === 'ordered-multi'" class="space-y-1.5" :data-ordered="field.key">
       <p v-if="field.dependsOn && !form[field.dependsOn] && field.requireDependsOn" class="text-[13px] text-ink-faint">{{ t(field.dependsOnKey) }}</p>

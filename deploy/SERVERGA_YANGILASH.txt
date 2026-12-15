@@ -1,5 +1,5 @@
 ===========================================================================
- ISHLAB TURGAN SERVERLARNI YANGILASH — barcha o'zgarishlar (Paket 13 … Paket 46)
+ ISHLAB TURGAN SERVERLARNI YANGILASH — barcha o'zgarishlar (Paket 13 … Paket 53)
  Holat: 2026-11-19
 ===========================================================================
 
@@ -95,6 +95,28 @@ TARTIB
       Tasdiqladi» bloki va QR kod               «Chop etish sozlamalari» (blok / QR / QR ichida matn yoki havola).
   46  Namuna formasida sinov profili           — (bazaga o'zgarish yo'q). Faqat interfeys: npm run build.
       tanlanganda elementlar darhol belgilanadi
+  47  (olib tashlandi — demo hajm buyrug'i loyihadan chiqarildi, bazaga ta'siri yo'q edi)
+  48  Namuna turlari va holatlari:             3 jadval (sample_states, sample_types, sample_type_states),
+      ma'lumotnoma, sinov profilida tur va      test_profiles va samples ga 2 tadan bo'sh ustun. lims:upgrade:
+      holat tanlovi, «Turlarni belgilash»        5 ta boshlang'ich holat va 2 ta menyu (Kataloglar ichida).
+  49  Qabul nuqtalari (bir nuqta — bir nechta  3 jadval (receive_points, receive_point_groups, receive_point_moves),
+      guruh), buyurtmaga nuqta, boshqa nuqtaga   sample_requests ga 1, users ga 4 bo'sh ustun (tabel, ish joyi, PIN xeshi,
+      uzatish; xodim: tabel, ish joyi, PIN, foto PIN vaqti). lims:upgrade: «Qabul nuqtalari» menyusi. Foto: storage/app/user-photos
+  50  Kiosk (/kiosk: tabel + PIN, yo'nalish   3 jadval (department_routes, agent_route_limits, agent_substitutes).
+      tanlab buyurtma), yo'nalishlar va         lims:upgrade: kiosk.use, agent_routes.manage, portal.routes ruxsatlari,
+      agentlar (cheklash, nusxa, o'rinbosar)     «Agent» roli, 2 ta menyu (Kataloglar va portal).
+  51  Nazorat rejalari (rejali oqim: nuqta ×  5 jadval (control_plans, control_plan_points, control_plan_rules,
+      soat × kun × element), «Smena navbati»     control_samples, control_shift_sheets). lims:upgrade: 3 ruxsat
+      (seriya bilan qabul, o'tkazish), smenalik   (control_plans.manage, control_board.view/receive), 2 ta menyu.
+      ishchi varaq zanjiri; proba kodi >9999     Rejani kiritish: php artisan lims:reja-import <fayl.json> (FNG namunasi —
+      tuzatildi                                  database\control_plans). Rejalashtiruvchi: control:generate (10 daqiqa).
+  52  Jurnal raqami (profil, ishchi varaq       Ustun qo'shadi: test_profiles.journal_no, worksheet_templates.journal_no,
+      shabloni), profil me'yorlari (min/max,     test_profile_element.norm_min/norm_max/norm_note. Seeder yo'q.
+      «muvofiq emas»), lims:sozlama-import       Reagentlar (namuna): php artisan lims:sozlama-import
+      (turlar, profillar, yo'nalishlar)          database\sozlamalar\fng_reagentlar.json --dry-run
+  53  Shifrlar: smena shifr varag'i (A4 yoki   2 jadval (cipher_batches, cipher_codes), is_confidential ustuni
+      termo-printer), namuna yorlig'i, shifr     (customer_departments, control_plans, samples). lims:upgrade:
+      bo'yicha qidirish, maxfiy namunalar        3 ruxsat (ciphers.print / manage / see_source), «Shifrlar» menyusi.
   Tuzatishlar: «Eritdi» + «Qaynatib eritdi» bosqichlari — shablonlarga BIR MARTALIK (lims:upgrade);
   natija kiritish (SQL Server), rollar, jami, eski fayllar va boshqalar — bazaga hech narsa.
 

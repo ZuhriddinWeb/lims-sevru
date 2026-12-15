@@ -335,6 +335,7 @@ class SampleRequests
                 $now = now();
                 $all = $this->splitByGroup($request, $user); // [P42] har xil guruhli namunalar — alohida buyurtmalar
                 foreach ($all as $r) {
+                    \App\Services\ReceivePoints\ReceivePoints::fillDefault($r); // [P49] bo'sh bo'lsa — guruhning qabul nuqtasi
                     $r->forceFill([
                         'number'       => $r->number ?: $this->nextNumber((int) $now->year),
                         'status'       => 'submitted',
@@ -899,14 +900,35 @@ class SampleRequests
         return $prefix . str_pad((string) $n, 4, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * [P51] Oyning keyingi raqami. Oyiga 9999 dan ko'p proba bo'lsa ham to'g'ri ishlaydi (PR-202612-10000):
+     * satr bo'yicha tartib «9999» ni «10000» dan katta deb biladi, shuning uchun raqamlar son sifatida solishtiriladi.
+     */
+    public static function nextCodeFor(string $prefix): string
+    {
+        $base = Sample::withTrashed()->where('code', 'like', $prefix . '%');
+        $num = 0;
+        foreach ([(clone $base)->orderByDesc('code')->value('code'), (clone $base)->orderByDesc('id')->value('code')] as $code) {
+            if ($code && ctype_digit($tail = substr($code, strlen($prefix)))) {
+                $num = max($num, (int) $tail);
+            }
+        }
+        if ($num >= 9999) { // 5 va 6 xonali raqamlar — har uzunlik o'z ichida satr tartibida to'g'ri (LIKE '_' = bitta belgi)
+            foreach (['_____', '______'] as $mask) {
+                $big = Sample::withTrashed()->where('code', 'like', $prefix . $mask)->orderByDesc('code')->value('code');
+                if ($big && ctype_digit($tail = substr($big, strlen($prefix)))) {
+                    $num = max($num, (int) $tail);
+                }
+            }
+        }
+
+        return $prefix . str_pad((string) ($num + 1), 4, '0', STR_PAD_LEFT);
+    }
+
     /** Proba shifri — SampleController::generateCode() bilan bir xil qoida (PR-YYYYMM-0001) */
     public function nextSampleCode(): string
     {
-        $prefix = 'PR-' . now()->format('Ym') . '-';
-        $last = Sample::withTrashed()->where('code', 'like', $prefix . '%')->orderByDesc('code')->first();
-        $num = $last ? ((int) substr($last->code, -4)) + 1 : 1;
-
-        return $prefix . str_pad((string) $num, 4, '0', STR_PAD_LEFT);
+        return self::nextCodeFor('PR-' . now()->format('Ym') . '-');
     }
 
     private function withNumberRetry(callable $fn)
@@ -1079,6 +1101,12 @@ class SampleRequests
             $g = $r->laboratory_group_id ? $this->groupInfo((int) $r->laboratory_group_id) : null;
             $out['laboratory_group_id'] = $r->laboratory_group_id ? (int) $r->laboratory_group_id : null;
             $out['laboratory_group'] = $g;
+        }
+        // [P49] qabul nuqtasi (laboratoriya xonasi) — buyurtmachi ham ko'radi: namunani qayerga olib borishni bilish uchun
+        if (\App\Services\ReceivePoints\ReceivePoints::ready()) {
+            $pid = $r->getAttribute('receive_point_id') ? (int) $r->receive_point_id : null;
+            $out['receive_point_id'] = $pid;
+            $out['receive_point'] = \App\Services\ReceivePoints\ReceivePoints::brief($pid);
         }
         // [P42] bir formadan guruhlar bo'yicha bo'lingan boshqa buyurtmalar
         if ($withItems && $this->hasItemGroups() && $r->getAttribute('split_key')) {

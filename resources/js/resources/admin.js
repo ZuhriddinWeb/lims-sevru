@@ -1,4 +1,8 @@
 import { localized } from '@/i18n'
+import { stateOfType, syncStateWithType } from './sampleTypes' // [P48]
+import ProfileTypeAssign from '@/components/sampleTypes/ProfileTypeAssign.vue' // [P48]
+import ProfileNorms from '@/components/norms/ProfileNorms.vue' // [P52] me'yorlar
+import UserPhotoAction from '@/components/users/UserPhotoAction.vue' // [P49]
 
 /* ======================= LABORATORIYALAR ======================= */
 export const laboratoryResource = {
@@ -129,14 +133,17 @@ export const userResource = {
   itemTitleKey: 'user.one',
   rowTitle: (r) => r?.name,
   defaultSort: { by: 'created_at', dir: 'desc' },
+  rowActions: UserPhotoAction, // [P49] foto yuklash
 
   columns: [
     { key: 'name', labelKey: 'user.name', primary: true, sortable: true, nowrap: false },
     { key: 'username', labelKey: 'user.username', mono: true },
+    { key: 'employee_number', labelKey: 'user.employeeNumber', mono: true, format: (r) => r.employee_number || '—' }, // [P49]
     { key: 'position', labelKey: 'user.position', nowrap: false },
     { key: 'role', labelKey: 'user.role', type: 'localized', base: 'display_name' },
     { key: 'laboratory', labelKey: 'user.laboratory', type: 'localized', base: 'name', nowrap: false },
     { key: 'laboratory_group', labelKey: 'user.group', type: 'localized', base: 'name', nowrap: false },
+    { key: 'receive_point', labelKey: 'user.receivePoint', nowrap: false, format: (r) => localized(r.receive_point, 'name') || '—' }, // [P49]
     { key: 'is_active', labelKey: 'status.label', type: 'status',
       format: (r) => (r.is_active ? 'active' : 'inactive') },
   ],
@@ -145,6 +152,7 @@ export const userResource = {
     { key: 'role_id', type: 'relation', labelKey: 'user.role', source: 'roles',
       optionLabel: (o, locale) => o[`display_name_${locale}`] || o.name, nullLabelKey: 'common.all' },
     { key: 'laboratory_id', type: 'relation', labelKey: 'user.laboratory', source: 'laboratories', nullLabelKey: 'common.all' },
+    { key: 'receive_point_id', type: 'relation', labelKey: 'user.receivePoint', source: 'receivePoints', nullLabelKey: 'common.all' }, // [P49]
   ],
 
   form: {
@@ -170,6 +178,17 @@ export const userResource = {
           { key: 'laboratory_id', type: 'relation', labelKey: 'user.laboratory', source: 'laboratories' },
           { key: 'laboratory_group_id', type: 'relation', labelKey: 'user.group', source: 'laboratoryGroups',
             filterOptions: (o, form) => !form.laboratory_id || o.laboratory_id === form.laboratory_id },
+        ],
+      },
+      // [P49] Profil: tabel raqami, ish joyi (qabul nuqtasi), kiosk PIN
+      {
+        titleKey: 'user.profileSection',
+        fields: [
+          { key: 'employee_number', type: 'text', labelKey: 'user.employeeNumber', hintKey: 'user.employeeNumberHint' },
+          { key: 'receive_point_id', type: 'relation', labelKey: 'user.receivePoint', hintKey: 'user.receivePointHint', source: 'receivePoints',
+            filterOptions: (o, form) => !form.laboratory_id || !o.laboratory_id || Number(o.laboratory_id) === Number(form.laboratory_id) },
+          { key: 'kiosk_pin', type: 'password', labelKey: 'user.kioskPin', hintKey: 'user.kioskPinHint', placeholder: '••••' },
+          { key: 'kiosk_pin_clear', type: 'switch', labelKey: 'user.kioskPinClear' },
         ],
       },
     ],
@@ -231,10 +250,18 @@ export const testProfileResource = {
   itemTitleKey: 'profile.one',
   rowTitle: (r) => r?.name_ru,
   defaultSort: { by: 'sort_order', dir: 'asc' },
+  headerActions: ProfileTypeAssign, // [P48] «Turlarni belgilash» — eski profillarga nomidan tur taklif qilinadi
+  rowActions: ProfileNorms, // [P52] «Me'yorlar» — element bo'yicha min / max
+  invalidates: ['testProfiles'],
 
   columns: [
     { key: 'code', labelKey: 'profile.code', mono: true, primary: true },
     { key: 'name_ru', labelKey: 'catalog.nameRu', nowrap: false },
+    // [P48] Namuna turi · holati
+    { key: 'sample_type', labelKey: 'profile.sampleType', nowrap: false,
+      format: (r, { t }) => (r.sample_type
+        ? [localized(r.sample_type, 'name'), r.sample_state ? localized(r.sample_state, 'name') : null].filter(Boolean).join(' · ')
+        : t('profile.noType')) },
     { key: 'object_type', labelKey: 'profile.objectType',
       format: (r, { t }) => (r.object_type ? t(`objectType.${r.object_type}`) : t('common.all')) },
     { key: 'elements', labelKey: 'profile.elements', nowrap: false,
@@ -242,11 +269,15 @@ export const testProfileResource = {
     // [P42] mas'ul guruhlar — tartib bo'yicha (1-si sukut bo'yicha)
     { key: 'groups', labelKey: 'profile.groups', nowrap: false,
       format: (r) => (r.groups ?? []).map((g, i) => `${i + 1}. ${localized(g, 'name') || g.code}`).join(', ') || '—' },
+    { key: 'journal_no', labelKey: 'norm.journalNo', mono: true, format: (r) => r.journal_no || '—' }, // [P52]
     { key: 'is_default', labelKey: 'profile.isDefault', type: 'bool' },
     { key: 'is_active', labelKey: 'catalog.isActive', type: 'bool' },
   ],
 
   filters: [
+    { key: 'sample_type_id', type: 'relation', labelKey: 'profile.sampleType', source: 'sampleTypes', nullLabelKey: 'common.all' }, // [P48]
+    { key: 'untyped_only', type: 'switch', labelKey: 'profile.untypedOnly' }, // [P48]
+    { key: 'journal_no', type: 'text', labelKey: 'norm.journalNo' }, // [P52]
     { key: 'object_type', type: 'select', labelKey: 'profile.objectType', nullLabelKey: 'common.all',
       options: [
         { value: 'raw_material', labelKey: 'objectType.raw_material' },
@@ -264,6 +295,11 @@ export const testProfileResource = {
       {
         fields: [
           { key: 'code', type: 'text', labelKey: 'profile.code', required: true },
+          // [P48] Namuna turi — tanlov orqali; holat — faqat shu turning holatlaridan (bitta bo'lsa avtomatik)
+          { key: 'sample_type_id', type: 'relation', labelKey: 'profile.sampleType', hintKey: 'profile.sampleTypeHint',
+            source: 'sampleTypes', onChange: (v, ctx) => syncStateWithType(v, ctx) },
+          { key: 'sample_state_id', type: 'relation', labelKey: 'profile.sampleState', hintKey: 'profile.sampleStateHint',
+            source: 'sampleStates', filterOptions: stateOfType() },
           { key: 'object_type', type: 'select', labelKey: 'profile.objectType', hintKey: 'profile.objectTypeHint',
             nullLabelKey: 'common.all',
             options: [
@@ -280,6 +316,7 @@ export const testProfileResource = {
           { key: 'element_ids', type: 'multiselect', labelKey: 'profile.elements',
             source: 'elements', fromRelation: 'elements', col: 2 },
           { key: 'laboratory_id', type: 'relation', labelKey: 'profile.laboratory', source: 'laboratories' },
+          { key: 'journal_no', type: 'text', labelKey: 'norm.journalNo', hintKey: 'norm.journalNoHint' }, // [P52]
           { key: 'sort_order', type: 'number', labelKey: 'catalog.sortOrder', default: 0 },
           // [P42] mas'ul guruhlar: laboratoriya guruhlari, tartib bilan; 1-si buyurtmada avtomatik tanlanadi
           { key: 'group_ids', type: 'ordered-multi', labelKey: 'profile.groups', hintKey: 'profile.groupsHint',

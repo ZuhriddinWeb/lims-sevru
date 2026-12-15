@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\LogsActivity;
 use App\Http\Controllers\Controller;
 use App\Models\LaboratoryGroup;
 use App\Models\TestProfile;
+use App\Services\SampleTypes\TypeSuggester;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -20,13 +21,29 @@ class TestProfileController extends Controller
 
     public function index(Request $request)
     {
-        $query = TestProfile::query()->with(array_merge(['elements', 'laboratory'], $this->hasGroups() ? ['groups'] : []));
+        $query = TestProfile::query()->with(array_merge(['elements', 'laboratory'], $this->hasGroups() ? ['groups'] : [], $this->typeRelations()));
+
+        // [P48] Namuna turi bo'yicha (with_untyped — turi belgilanmaganlar ham)
+        if ($request->filled('sample_type_id')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('sample_type_id', $request->input('sample_type_id'));
+                if ($request->boolean('with_untyped')) {
+                    $q->orWhereNull('sample_type_id');
+                }
+            });
+        } elseif ($request->boolean('untyped_only')) {
+            $query->whereNull('sample_type_id');
+        }
 
         if ($request->filled('object_type')) {
             $query->where(function ($q) use ($request) {
                 $q->where('object_type', $request->input('object_type'))
                   ->orWhereNull('object_type');
             });
+        }
+        // [P52] Qog'oz jurnal raqami bo'yicha
+        if ($request->filled('journal_no') && \Illuminate\Support\Facades\Schema::hasColumn('test_profiles', 'journal_no')) {
+            $query->where('journal_no', trim((string) $request->input('journal_no')));
         }
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -44,7 +61,7 @@ class TestProfileController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->validateData($request);
+        $data = $this->withState($this->validateData($request));
         $profile = TestProfile::create($data);
         $profile->elements()->sync($data['element_ids'] ?? []);
         $this->syncGroups($profile, $data);
@@ -57,7 +74,7 @@ class TestProfileController extends Controller
 
     public function update(Request $request, TestProfile $testProfile)
     {
-        $data = $this->validateData($request, $testProfile->id);
+        $data = $this->withState($this->validateData($request, $testProfile->id));
         $testProfile->update($data);
         if (array_key_exists('element_ids', $data)) {
             $testProfile->elements()->sync($data['element_ids'] ?? []);
@@ -89,7 +106,25 @@ class TestProfileController extends Controller
 
     private function relations(): array
     {
-        return $this->hasGroups() ? ['elements', 'groups'] : ['elements'];
+        return array_merge($this->hasGroups() ? ['elements', 'groups'] : ['elements'], $this->typeRelations());
+    }
+
+    /** [P48] Namuna turi va holati (migratsiya bajarilgan bo'lsa) */
+    private function typeRelations(): array
+    {
+        return Schema::hasColumn('test_profiles', 'sample_type_id') ? ['sampleType', 'sampleState'] : [];
+    }
+
+    /** [P48] Holat tur holatlaridan bo'lishi kerak; turda bitta holat bo'lsa — avtomatik */
+    private function withState(array $data): array
+    {
+        if (array_key_exists('sample_type_id', $data) || array_key_exists('sample_state_id', $data)) {
+            $type = isset($data['sample_type_id']) ? (int) $data['sample_type_id'] : null;
+            $state = isset($data['sample_state_id']) ? (int) $data['sample_state_id'] : null;
+            $data['sample_state_id'] = TypeSuggester::resolveState($type, $state);
+        }
+
+        return $data;
     }
 
     /**
@@ -126,7 +161,7 @@ class TestProfileController extends Controller
 
     private function validateData(Request $request, ?int $id = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'code'          => ['required', 'string', 'max:50', 'unique:test_profiles,code' . ($id ? ",$id" : '')],
             'name_ru'       => ['required', 'string', 'max:191'],
             'name_uz'       => ['required', 'string', 'max:191'],
@@ -140,6 +175,17 @@ class TestProfileController extends Controller
             'element_ids.*' => ['exists:elements,id'],
             'group_ids'     => ['nullable', 'array', 'max:20'],          // [P42] mas'ul guruhlar (tartib bilan)
             'group_ids.*'   => ['integer', 'exists:laboratory_groups,id'],
+            'sample_type_id'  => ['nullable', 'integer', 'exists:sample_types,id'],   // [P48]
+            'sample_state_id' => ['nullable', 'integer', 'exists:sample_states,id'],  // [P48]
+            'journal_no'      => ['nullable', 'string', 'max:30'],                     // [P52]
         ]);
+        if (array_key_exists('journal_no', $data)) {
+            $data['journal_no'] = trim((string) $data['journal_no']) ?: null;
+            if (! \Illuminate\Support\Facades\Schema::hasColumn('test_profiles', 'journal_no')) {
+                unset($data['journal_no']);
+            }
+        }
+
+        return $data;
     }
 }

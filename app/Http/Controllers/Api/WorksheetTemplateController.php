@@ -157,6 +157,7 @@ class WorksheetTemplateController extends Controller
             'number_start'    => ['nullable', 'integer', 'min:1', 'max:9999999'],
             'default_rows'    => ['required', 'integer', 'min:1', 'max:6'],
             'max_samples'     => ['nullable', 'integer', 'min:1', 'max:30'],
+            'journal_no'      => ['nullable', 'string', 'max:30'], // [P52] qog'oz jurnal raqami
             'print_locale'    => ['required', 'in:uz,uz_cyrl,ru'],
             'orientation'     => ['required', 'in:landscape,portrait'],
             'notes'           => ['nullable', 'string', 'max:2000'],
@@ -233,6 +234,9 @@ class WorksheetTemplateController extends Controller
                 'decimals'      => isset($p['decimals']) ? (int) $p['decimals'] : null,
             ], $data['params'] ?? [])),
         ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('worksheet_templates', 'journal_no')) { // [P52]
+            $attrs['journal_no'] = trim((string) ($data['journal_no'] ?? '')) ?: null;
+        }
 
         $columns = array_values(array_map(function ($c) {
             $summary = $c['scope'] === 'summary';

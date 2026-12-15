@@ -13,7 +13,7 @@ class WorksheetTemplate extends Model
 
     protected $fillable = [
         'code', 'version', 'valid_from', 'name_uz', 'name_ru', 'name_uz_cyrl',
-        'test_profile_id', 'number_suffix', 'number_start', 'default_rows', 'max_samples',
+        'test_profile_id', 'number_suffix', 'number_start', 'default_rows', 'max_samples', 'journal_no', // [P52] journal_no
         'print_locale', 'orientation', 'stages', 'params', 'notes', 'is_active',
         'created_by', 'updated_by',
     ];
@@ -74,6 +74,7 @@ class WorksheetTemplate extends Model
             'name_ru'       => $this->name_ru,
             'name_uz_cyrl'  => $this->name_uz_cyrl,
             'number_suffix' => $this->number_suffix,
+            'journal_no'    => $this->journal_no ?? null, // [P52]
             'print_locale'  => $this->print_locale,
             'orientation'   => $this->orientation,
             'stages'        => array_values($this->stages ?? []),

@@ -136,6 +136,7 @@ class CustomerDepartmentController extends Controller
             'phone'          => ['nullable', 'string', 'max:64'],
             'notes'          => ['nullable', 'string', 'max:2000'],
             'is_active'      => ['nullable', 'boolean'],
+            'is_confidential' => ['nullable', 'boolean'], // [P53] maxfiy bo'lim
             'user_ids'       => ['nullable', 'array', 'max:200'],
             'user_ids.*'     => ['integer'],
         ], [
@@ -159,6 +160,11 @@ class CustomerDepartmentController extends Controller
         $data['code'] = isset($data['code']) ? (trim($data['code']) ?: null) : null;
         $data['name'] = trim($data['name']);
         $data['is_active'] = (bool) ($data['is_active'] ?? true);
+        if (\Illuminate\Support\Facades\Schema::hasColumn('customer_departments', 'is_confidential')) { // [P53]
+            $data['is_confidential'] = (bool) ($data['is_confidential'] ?? ($current?->is_confidential ?? false));
+        } else {
+            unset($data['is_confidential']);
+        }
 
         return [$data, $userIds];
     }
@@ -169,6 +175,7 @@ class CustomerDepartmentController extends Controller
             'id'             => (int) $d->id,
             'code'           => $d->code,
             'name'           => $d->name,
+            'is_confidential' => (bool) ($d->is_confidential ?? false), // [P53]
             'contact_person' => $d->contact_person,
             'phone'          => $d->phone,
             'notes'          => $d->notes,

@@ -6,7 +6,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, CheckCircle2, Inbox, KeyRound, PackageCheck, Printer, XCircle } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRightLeft, CheckCircle2, Inbox, KeyRound, PackageCheck, Printer, XCircle } from 'lucide-vue-next'
 import api from '@/lib/api'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useUiStore } from '@/stores/ui'
@@ -15,6 +15,8 @@ import ItemsTable from '../components/ItemsTable.vue'
 import AnalytePicker from '../components/AnalytePicker.vue'
 import ReasonDialog from '../components/ReasonDialog.vue'
 import ContactPicker from '../components/ContactPicker.vue' // [P34]
+import MovePointDialog from '../components/MovePointDialog.vue' // [P49]
+import { pointText } from '../points'
 import { contactNotice } from '../contacts'
 import { apiErrorMessage, fieldError, nameOf, printSlip } from '../shared'
 import '../i18n'
@@ -23,6 +25,7 @@ import '../i18nGroup' // [P30]
 import '../i18nP33' // [P33] qabul: telefon, kim qabul qilib oldi; shifr takrori ogohlantirishi
 import '../i18nP34' // [P34] bo'linma xodimlari ro'yxati
 import '../i18nP39' // [P39] kechiktirib kiritish, sabab bilan yopish
+import '../i18nP49' // [P49] qabul nuqtasi
 
 const route = useRoute()
 const router = useRouter()
@@ -45,6 +48,8 @@ const errors = ref({})
 const sentIds = ref([])
 const created = ref([])
 const rejectOpen = ref(false)
+const moveOpen = ref(false)   // [P49] boshqa qabul nuqtasiga uzatish
+const moveError = ref('')
 
 const pending = computed(() => (request.value?.items ?? []).filter((i) => i.status === 'pending'))
 const closedItems = computed(() => (request.value?.items ?? []).filter((i) => i.status !== 'pending'))
@@ -189,6 +194,23 @@ async function reject(reason, reasonId) {
   }
 }
 
+/** [P49] Boshqa qabul nuqtasiga uzatish */
+async function movePoint(payload) {
+  busy.value = true
+  moveError.value = ''
+  try {
+    const { data } = await api.post(`/sample-requests/${request.value.id}/move-point`, payload)
+    request.value = data
+    buildRows(data)
+    ui.success(t('sreq.point.moved', { name: nameOf(data.receive_point, locale.value) }))
+    moveOpen.value = false
+  } catch (e) {
+    moveError.value = apiErrorMessage(e, t('sreq.point.error'))
+  } finally {
+    busy.value = false
+  }
+}
+
 const sampleRoute = (s) => ({ name: 'sample-detail', params: { id: s.id } })
 /* [P40] proba raqami bo'sh qolsa — buyurtmachi shifri (grafik buyurtmasida ham); shifr bo'lmasa — buyurtma raqami-tartib */
 const numberHint = (row) => row.customer_code || (request.value?.number ? `${request.value.number}-${row.position}` : '—')
@@ -199,6 +221,9 @@ const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.g
   <div>
     <PageHeader :title="request?.number ? t('sreq.requestTitle', { n: request.number }) : t('sreq.labTitle')">
       <template #actions>
+        <button v-if="request?.can?.move_point" class="btn-outline" data-move-point @click="moveError = ''; moveOpen = true">
+          <ArrowRightLeft :size="16" /> {{ t('sreq.point.move') }}
+        </button>
         <button v-if="request?.can?.print" class="btn-outline" data-print @click="printSlip(request, t, locale)">
           <Printer :size="16" /> {{ t('sreq.actions.print') }}
         </button>
@@ -214,6 +239,18 @@ const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.g
 
     <template v-else-if="request">
       <RequestInfo :request="request" audience="lab" class="mb-4" />
+
+      <!-- [P49] boshqa nuqtaga uzatishlar tarixi -->
+      <div v-if="request.point_moves?.length" class="panel mb-4 px-4 py-3" data-point-moves>
+        <p class="text-[13px] font-semibold text-ink mb-1.5">{{ t('sreq.point.history') }}</p>
+        <ul class="space-y-1 text-[13px]">
+          <li v-for="m in request.point_moves" :key="m.id" class="text-ink-muted">
+            <span class="tnum">{{ m.at }}</span> · {{ m.user }} ·
+            <span class="text-ink">{{ t('sreq.point.historyRow', { from: m.from ? pointText(m.from, locale) : '—', to: pointText(m.to, locale) }) }}</span>
+            <span class="block text-[12.5px] text-ink-faint">{{ m.reason }}</span>
+          </li>
+        </ul>
+      </div>
 
       <!-- Yangi yaratilgan probalar -->
       <div v-if="created.length" class="panel mb-4 p-4 border-ok/40" data-created>
@@ -356,6 +393,10 @@ const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.g
       <p v-if="pending.length && !request.can.receive" class="mt-3 text-[12.5px] text-ink-faint">{{ t('sreq.progress', { r: request.counts.received, n: request.counts.items }) }}</p>
     </template>
 
+    <MovePointDialog
+      v-model="moveOpen" :points="options?.points ?? []" :current-id="request?.receive_point_id ?? null"
+      :loading="busy" :error="moveError" @confirm="movePoint"
+    />
     <ReasonDialog
       v-model="rejectOpen" :title="t('sreq.confirm.rejectTitle')" :body="t('sreq.confirm.rejectBody')"
       :placeholder="t('sreq.confirm.rejectPlaceholder')" required :confirm-label="t('sreq.actions.reject')" :loading="busy"

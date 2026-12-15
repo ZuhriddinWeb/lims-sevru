@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, Check, FileText, FlaskConical } from 'lucide-vue-next'
+import { ArrowLeft, Check, FileText, FlaskConical, Lock, Tag } from 'lucide-vue-next'
 import api from '@/lib/api'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -11,6 +11,8 @@ import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import { localized } from '@/i18n'
+import { normText } from '@/components/norms/i18n' // [P52]
+import { openLabels } from '@/modules/ciphers/i18n' // [P53] yorliq
 
 const route = useRoute()
 const router = useRouter()
@@ -139,14 +141,18 @@ const facts = computed(() => {
           <div class="flex items-center gap-3 flex-wrap">
             <h1 class="text-[22px] font-semibold tracking-[-.01em] text-ink font-mono">{{ sample.code }}</h1>
             <StatusBadge :status="sample.status" />
+            <!-- [P53] maxfiy namuna -->
+            <span v-if="sample.is_confidential || sample.confidential_masked" class="inline-flex items-center gap-1 rounded-full bg-surface-sunken px-2 py-0.5 text-[12px] text-ink-muted"
+                  :title="t('cipher.confidentialSample')" data-confidential><Lock :size="12" /> {{ t('cipher.confidential') }}</span>
           </div>
           <p class="mt-1 text-[14px] text-ink-muted">
-            {{ sample.sample_number }} · {{ localized(sample.customer_group, 'name') }}
+            {{ [sample.sample_number, localized(sample.customer_group, 'name')].filter(Boolean).join(' · ') }}
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-3">
+        <button class="btn-outline" data-print-label @click="openLabels({ samples: sample.id })"><Tag :size="16" /> {{ t('cipher.printLabels') }}</button>
         <button
           v-if="sample.progress > 0"
           class="btn-outline"
@@ -228,8 +234,12 @@ const facts = computed(() => {
                 </span>
               </td>
               <td class="px-4 py-3 text-right tnum text-[14px]"
-                  :class="se.status === 'done' ? 'text-ink font-medium' : 'text-ink-faint'">
+                  :class="se.status === 'done' ? (se.assessment === 'low' || se.assessment === 'high' ? 'text-crit-dark font-semibold' : 'text-ink font-medium') : 'text-ink-faint'">
                 {{ se.status === 'done' ? formatNumber(se.result_value) : '—' }}
+                <!-- [P52] me'yor va baho -->
+                <span v-if="se.norm" class="block text-[11.5px] font-normal" :class="se.assessment === 'low' || se.assessment === 'high' ? 'text-crit-dark' : 'text-ink-faint'" :title="se.norm.note || ''" data-norm>
+                  <template v-if="se.assessment">{{ t(`norm.${se.assessment}`) }} · </template>{{ t('norm.range') }}: {{ normText(se.norm, t, formatNumber) }}
+                </span>
               </td>
               <td class="px-4 py-3 text-[13px] text-ink-muted">{{ se.result_unit ?? '—' }}</td>
               <td class="px-4 py-3 text-[12.5px] text-ink-muted">

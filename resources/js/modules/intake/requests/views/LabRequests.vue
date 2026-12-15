@@ -3,7 +3,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { CalendarClock, ChevronLeft, ChevronRight, ClipboardList, History, Plus, Search, UsersRound } from 'lucide-vue-next'
+import { CalendarClock, ChevronLeft, ChevronRight, ClipboardList, DoorOpen, History, Plus, Search, UsersRound } from 'lucide-vue-next'
 import api from '@/lib/api'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -15,6 +15,7 @@ import '../i18n'
 import '../../i18n'
 import '../i18nGroup' // [P30]
 import '../i18nP39' // [P39] grafik buyurtmalari, kechiktirib kiritish
+import '../i18nP49' // [P49] qabul nuqtasi
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -33,6 +34,7 @@ const filters = reactive({
   search: route.query.search ?? '',
   department_id: route.query.department_id ?? '',
   group_id: route.query.group_id ?? '', // [P30]
+  point_id: route.query.point_id ?? '', // [P49] qabul nuqtasi: id | mine | none
   source: ['request', 'schedule'].includes(route.query.source) ? route.query.source : '', // [P39]
   late: route.query.late === '1', // [P39] faqat kechiktirib kiritilganlar
 })
@@ -44,6 +46,7 @@ async function load(page = 1) {
     const { data } = await api.get('/sample-requests', {
       params: {
         page, tab: filters.tab, search: filters.search || undefined, department_id: filters.department_id || undefined, group_id: filters.group_id || undefined,
+        point_id: filters.point_id || undefined,
         source: filters.source || undefined, late_entry: filters.late ? 1 : undefined,
       },
     })
@@ -51,7 +54,7 @@ async function load(page = 1) {
     counts.value = data.tab_counts ?? {}
     samples.value = data.tab_samples ?? {}
     Object.assign(meta, { current_page: data.current_page, last_page: data.last_page, total: data.total, from: data.from ?? 0, to: data.to ?? 0 })
-    router.replace({ query: { ...(filters.tab !== 'waiting' ? { tab: filters.tab } : {}), ...(filters.search ? { search: filters.search } : {}), ...(filters.department_id ? { department_id: filters.department_id } : {}), ...(filters.group_id ? { group_id: filters.group_id } : {}), ...(filters.source ? { source: filters.source } : {}), ...(filters.late ? { late: '1' } : {}) } })
+    router.replace({ query: { ...(filters.tab !== 'waiting' ? { tab: filters.tab } : {}), ...(filters.search ? { search: filters.search } : {}), ...(filters.department_id ? { department_id: filters.department_id } : {}), ...(filters.group_id ? { group_id: filters.group_id } : {}), ...(filters.point_id ? { point_id: filters.point_id } : {}), ...(filters.source ? { source: filters.source } : {}), ...(filters.late ? { late: '1' } : {}) } })
   } catch (e) {
     ui.error(apiErrorMessage(e, t('sreq.loadError')))
   } finally {
@@ -66,12 +69,15 @@ onMounted(async () => {
   load(1)
 })
 
-watch(() => [filters.tab, filters.department_id, filters.group_id, filters.source, filters.late], () => load(1))
+watch(() => [filters.tab, filters.department_id, filters.group_id, filters.point_id, filters.source, filters.late], () => load(1))
 const hhmm = (dt) => (dt ? String(dt).slice(11, 16) : '')
 
 /* [P30] guruh: guruhdagi xodim — faqat o'z guruhi; guruhsiz xodim/admin — filtr va ustun */
 const ownGroup = computed(() => !!options.value?.own_group)
 const showGroups = computed(() => !ownGroup.value && (options.value?.groups?.length ?? 0) > 0)
+/* [P49] qabul nuqtalari: nuqta bo'lsa — filtr va ustun */
+const points = computed(() => options.value?.points ?? [])
+const showPoints = computed(() => points.value.length > 0)
 const summary = computed(() => {
   const s = samples.value?.[filters.tab]
   if (!s) return ''
@@ -133,6 +139,12 @@ function onEnter() {
         <option v-for="g in options.groups" :key="g.id" :value="g.id">{{ nameOf(g, locale) }}</option>
         <option value="none">{{ t('sreq.group.none') }}</option>
       </select>
+      <select v-if="showPoints" v-model="filters.point_id" class="field-input w-auto min-w-[190px]" :aria-label="t('sreq.point.label')" data-point-filter>
+        <option value="">{{ t('sreq.point.all') }}</option>
+        <option v-if="options?.my_point" value="mine">{{ t('sreq.point.mine') }}</option>
+        <option v-for="p in points" :key="p.id" :value="String(p.id)">{{ nameOf(p, locale) }}</option>
+        <option value="none">{{ t('sreq.point.none') }}</option>
+      </select>
       <!-- [P39] manba: odatiy buyurtma / grafik -->
       <select v-model="filters.source" class="field-input w-auto min-w-[170px]" :aria-label="t('sreq.p39.source')" data-source-filter>
         <option value="">{{ t('sreq.p39.sourceAll') }}</option>
@@ -150,6 +162,9 @@ function onEnter() {
       <span v-if="ownGroup && options?.my_group" class="inline-flex items-center gap-1.5 font-medium text-ink" :title="t('sreq.group.onlyMine')" data-my-group>
         <UsersRound :size="15" class="text-assay-500" /> {{ t('sreq.group.mine', { name: nameOf(options.my_group, locale) }) }}
       </span>
+      <span v-if="options?.my_point" class="inline-flex items-center gap-1.5 text-ink-muted" data-my-point>
+        <DoorOpen :size="15" class="text-assay-500" /> {{ t('sreq.point.myPoint', { name: nameOf(options.my_point, locale) }) }}
+      </span>
       <span class="text-ink-muted tnum" data-sum>{{ summary }}</span>
     </div>
 
@@ -165,6 +180,7 @@ function onEnter() {
               <th class="px-4 py-2.5 font-medium">{{ t('sreq.col.number') }}</th>
               <th class="px-4 py-2.5 font-medium">{{ t('sreq.col.department') }}</th>
               <th v-if="showGroups" class="px-4 py-2.5 font-medium">{{ t('sreq.group.col') }}</th>
+              <th v-if="showPoints" class="px-4 py-2.5 font-medium">{{ t('sreq.point.col') }}</th>
               <th class="px-4 py-2.5 font-medium">{{ t('sreq.col.samples') }}</th>
               <th class="px-4 py-2.5 font-medium">{{ t('sreq.col.delivery') }}</th>
               <th class="px-4 py-2.5 font-medium">{{ t('sreq.col.status') }}</th>
@@ -185,6 +201,7 @@ function onEnter() {
               </td>
               <td class="px-4 py-2.5 text-ink">{{ row.department?.name }}</td>
               <td v-if="showGroups" class="px-4 py-2.5 text-ink-muted" data-group-cell>{{ row.laboratory_group ? nameOf(row.laboratory_group, locale) : '—' }}</td>
+              <td v-if="showPoints" class="px-4 py-2.5 text-ink-muted" data-point-cell>{{ row.receive_point ? nameOf(row.receive_point, locale) : '—' }}</td>
               <td class="px-4 py-2.5 tnum text-ink-muted whitespace-nowrap">
                 {{ t('sreq.nSamples', { n: row.counts.items }) }}
                 <span v-if="row.counts.received" class="block text-[12px] text-ok-dark dark:text-ok-light">{{ t('sreq.progress', { r: row.counts.received, n: row.counts.items }) }}</span>

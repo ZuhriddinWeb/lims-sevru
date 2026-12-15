@@ -247,10 +247,10 @@ class WorksheetService
             return [
                 'id'              => $s->id,
                 'code'            => $s->code,
-                'sample_number'   => $s->sample_number,
+                'sample_number'   => class_exists(\App\Services\Ciphers\Confidential::class) ? \App\Services\Ciphers\Confidential::field($s, 'sample_number') : $s->sample_number, // [P53]
                 'status'          => $s->status,
                 'registered_at'   => $s->registered_at?->toDateTimeString(),
-                'source_division' => $s->source_division,
+                'source_division' => class_exists(\App\Services\Ciphers\Confidential::class) ? \App\Services\Ciphers\Confidential::field($s, 'source_division') : $s->source_division,
                 'assigned_group'  => $s->assignedGroup ? [
                     'id' => $s->assignedGroup->id, 'name_uz' => $s->assignedGroup->name_uz,
                     'name_ru' => $s->assignedGroup->name_ru, 'name_en' => $s->assignedGroup->name_en,

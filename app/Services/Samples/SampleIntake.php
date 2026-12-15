@@ -147,6 +147,16 @@ class SampleIntake
 
         $sample->forceFill($attrs)->save();
 
+        // [P53] Oldindan chop etilgan smena shifri — ishlatilgan bo'ladi; maxfiy bo'lim — namuna maxfiy
+        if (class_exists(\App\Services\Ciphers\Ciphers::class)) {
+            if (! empty($attrs['customer_code']) && ($warn = \App\Services\Ciphers\Ciphers::consume($sample, $attrs['customer_code']))) {
+                \App\Services\Ciphers\Ciphers::$warnings[] = $warn;
+            }
+            if (! empty($attrs['customer_department_id'])) {
+                \App\Services\Ciphers\Ciphers::markConfidential($sample, (int) $attrs['customer_department_id']);
+            }
+        }
+
         return $sample;
     }
 

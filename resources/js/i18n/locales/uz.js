@@ -152,6 +152,7 @@ export default {
   },
 
   sample: {
+    stateFromType: 'Tanlangan tur holatlaridan; agregat holat avtomatik to‘ldiriladi',
     title: 'Namunalar',
     subtitle: 'Ro‘yxatga olish, uzatish va sinov natijalari',
     one: 'Proba',
@@ -338,6 +339,20 @@ export default {
   },
 
   user: {
+    // [P49] profil
+    profileSection: 'Profil: tabel, ish joyi, kiosk',
+    employeeNumber: 'Tabel raqami',
+    employeeNumberHint: 'Kioskda kirish va varaqlarda imzo uchun; takrorlanmaydi',
+    receivePoint: 'Ish joyi (qabul nuqtasi)',
+    receivePointHint: 'Shu nuqtaga kelgan buyurtmalar xodimga ko‘rinadi',
+    kioskPin: 'Kiosk PIN (4–6 raqam)',
+    kioskPinHint: 'Faqat yangi PIN o‘rnatish uchun yozing; bo‘sh — o‘zgarmaydi',
+    kioskPinClear: 'PIN ni o‘chirish',
+    photo: 'Foto',
+    photoHint: 'JPG, PNG yoki WEBP, 3 MB gacha. Kioskda va imzo kartalarida xodimni tanish uchun',
+    photoUpload: 'Foto yuklash',
+    photoSaved: 'Foto saqlandi',
+    photoError: 'Fotoni saqlab bo‘lmadi',
     title: 'Foydalanuvchilar',
     subtitle: 'Laboratoriya xodimlari va ularning ruxsatlari',
     one: 'Foydalanuvchi',
@@ -453,6 +468,12 @@ export default {
   },
 
   profile: {
+    sampleType: 'Namuna turi',
+    sampleTypeHint: 'Hisobotda «shu turga oid barcha tahlillar» shu orqali ajraladi',
+    sampleState: 'Holati',
+    sampleStateHint: 'Faqat tanlangan turning holatlari; bitta bo‘lsa — avtomatik',
+    noType: 'Belgilanmagan',
+    untypedOnly: 'Faqat turi belgilanmaganlar',
     groups: 'Mas‘ul guruhlar',
     groupsHint: 'Tartib bo‘yicha: 1-guruh buyurtmada avtomatik tanlanadi (nofaol bo‘lsa — keyingisi)',
     groupsAdd: 'Guruh qo‘shish',
@@ -471,6 +492,57 @@ export default {
     elements: 'Aniqlanadigan elementlar',
     apply: 'Profilni qo‘llash',
     applied: 'Elementlar profildan olindi',
+  },
+
+  // [P48] Namuna turlari va holatlari
+  sampleType: {
+    title: 'Namuna turlari',
+    subtitle: 'Bo‘tana, ruda, kek, suv … va ular qabul qilinadigan holatlar',
+    one: 'Namuna turi',
+    create: 'Yangi tur',
+    name: 'Nomi',
+    states: 'Qabul qilinadigan holatlar',
+    statesHint: 'Sinov profili va namunada faqat belgilangan holatlar chiqadi; bitta bo‘lsa — avtomatik tanlanadi',
+    noStates: 'Holatlar yo‘q — avval «Namuna holatlari»ga qo‘shing',
+    defaultAmount: 'Odatiy miqdor',
+    hazard: 'Xavf belgisi',
+    hazardPlaceholder: 'Masalan: sianid — ehtiyot bo‘ling',
+    codeHint: 'Bo‘sh qoldirilsa — nomdan avtomatik',
+    assignTitle: 'Turlarni belgilash',
+    assignSubtitle: 'Namuna turi belgilanmagan profillar. Tizim nomdan taklif qildi — tekshirib saqlang',
+    candidates: 'Yangi tur nomzodlari',
+    candidatesHint: 'Bu so‘zlar bir nechta profil nomida takrorlanadi. Bosilsa — shu nomli tur yaratiladi va takliflar yangilanadi',
+    allTyped: 'Hamma profillarga namuna turi belgilangan',
+    suggested: 'Nomdan taklif',
+    assignSave: 'Saqlash ({n})',
+    assigned: '{n} ta profilga tur belgilandi',
+    created: '«{name}» turi yaratildi',
+    loadError: 'Yuklab bo‘lmadi',
+    saveError: 'Saqlab bo‘lmadi',
+  },
+  sampleState: {
+    title: 'Namuna holatlari',
+    subtitle: 'Suyuq, quyuq (pulpa), qattiq, kukun …',
+    one: 'Namuna holati',
+    create: 'Yangi holat',
+    matter: 'Agregat holat',
+    matterHint: 'Eski «Agregat holat» maydoni shu holatdan avtomatik to‘ldiriladi',
+  },
+
+  // [P49] Qabul nuqtalari
+  receivePoint: {
+    title: 'Qabul nuqtalari',
+    subtitle: 'Namuna qabul qilinadigan xona yoki bino; bir nuqta bir nechta guruh uchun',
+    one: 'Qabul nuqtasi',
+    create: 'Yangi nuqta',
+    namePlaceholder: 'Masalan: BIOX binosi, 2-xona',
+    place: 'Bino, xona',
+    building: 'Bino',
+    room: 'Xona',
+    groups: 'Qaysi guruhlar uchun qabul qiladi',
+    groupsHint: 'Buyurtma yuborilganda guruhning birinchi faol nuqtasi avtomatik qo‘yiladi',
+    workHours: 'Ish vaqti',
+    workHoursPlaceholder: 'Masalan: 08:00–20:00, har kuni',
   },
 
   report: {

@@ -1,0 +1,373 @@
+{
+  "_izoh": "FNG — reagentlarning kirish nazorati (ZML_FNG_tahlillar_3.docx, 5–11-bandlar). Avval tekshirish: php artisan lims:sozlama-import database/sozlamalar/fng_reagentlar.json --dry-run. Bo'lim kodlari (TNB, TTG, SEX4) bazangizdagi bilan bir xil bo'lsin — boshqacha bo'lsa, shu faylda to'g'rilang. Me'yorlar (min/max) hali kelmagan: bo'sh; kelgach — Sinov profillari → «Me'yorlar». ANIQLANMAGAN: ohakda CaO yoki CaCO3 (hozir hujjatdagidek CaCO3); HCl og'irlik yoki hajm bilan olinadi.",
+  "elements": [
+    {
+      "name_uz": "NaCN miqdori (reagent)",
+      "name_ru": "Содержание NaCN (реагент)",
+      "name_en": "NaCN content (reagent)",
+      "symbol": "NaCN",
+      "unit": "%"
+    },
+    {
+      "name_uz": "NaCN konsentratsiyasi (eritma)",
+      "name_ru": "Концентрация NaCN (раствор)",
+      "name_en": "NaCN concentration (solution)",
+      "symbol": "NaCN",
+      "unit": "g/l"
+    },
+    {
+      "name_uz": "Qizdirishdagi massa yo'qotilishi",
+      "name_ru": "Потеря массы при прокаливании",
+      "name_en": "Loss on ignition",
+      "symbol": null,
+      "unit": "%"
+    }
+  ],
+  "departments": [
+    {
+      "code": "TNB",
+      "name": "Texnik nazorat bo'limi (TNB)"
+    },
+    {
+      "code": "TTG",
+      "name": "TTG (namuna tayyorlash)"
+    },
+    {
+      "code": "SEX4",
+      "name": "4-sex"
+    }
+  ],
+  "sample_types": [
+    {
+      "code": "R-OHAK",
+      "name_uz": "Ohak (so'ndirilmagan)",
+      "name_ru": "Известь негашёная",
+      "name_en": "Quicklime",
+      "laboratory": "ZML",
+      "states": [
+        "powder"
+      ],
+      "default_amount": 500
+    },
+    {
+      "code": "R-NACN",
+      "name_uz": "Natriy sianid (reagent)",
+      "name_ru": "Цианид натрия (реагент)",
+      "name_en": "Sodium cyanide (reagent)",
+      "laboratory": "ZML",
+      "states": [
+        "solid",
+        "solution"
+      ],
+      "default_amount": 500,
+      "hazard": "Sianid — ehtiyot bo'ling"
+    },
+    {
+      "code": "R-BKK",
+      "name_uz": "BKK (butil ksantogenat kaliy)",
+      "name_ru": "БКК (бутиловый ксантогенат калия)",
+      "name_en": "Potassium butyl xanthate",
+      "laboratory": "ZML",
+      "states": [
+        "solid"
+      ],
+      "default_amount": 500
+    },
+    {
+      "code": "R-CUSO4",
+      "name_uz": "Mis kuporosi (CuSO₄)",
+      "name_ru": "Медный купорос (CuSO₄)",
+      "name_en": "Copper sulfate (CuSO₄)",
+      "laboratory": "ZML",
+      "states": [
+        "solid"
+      ],
+      "default_amount": 500
+    },
+    {
+      "code": "R-NAOH",
+      "name_uz": "Ishqor (NaOH)",
+      "name_ru": "Щёлочь (NaOH)",
+      "name_en": "Caustic soda (NaOH)",
+      "laboratory": "ZML",
+      "states": [
+        "solid"
+      ],
+      "default_amount": 500,
+      "hazard": "Ishqor — ehtiyot bo'ling"
+    },
+    {
+      "code": "R-HCL",
+      "name_uz": "Xlorid kislota (HCl)",
+      "name_ru": "Соляная кислота (HCl)",
+      "name_en": "Hydrochloric acid (HCl)",
+      "laboratory": "ZML",
+      "states": [
+        "liquid"
+      ],
+      "default_amount": 1000,
+      "hazard": "Kislota — ehtiyot bo'ling"
+    },
+    {
+      "code": "R-NA2CO3",
+      "name_uz": "Kalsinatsiyalangan soda (Na₂CO₃)",
+      "name_ru": "Сода кальцинированная (Na₂CO₃)",
+      "name_en": "Soda ash (Na₂CO₃)",
+      "laboratory": "ZML",
+      "states": [
+        "powder"
+      ],
+      "default_amount": 500
+    }
+  ],
+  "profiles": [
+    {
+      "code": "R-OHAK",
+      "name_uz": "Ohak — faollik",
+      "name_ru": "Известь — активность",
+      "name_en": "Quicklime — activity",
+      "laboratory": "ZML",
+      "type": "R-OHAK",
+      "state": "powder",
+      "groups": [
+        "FNG"
+      ],
+      "journal_no": "64",
+      "elements": [
+        {
+          "element": [
+            "Kalsiy karbonat (CaCO₃)"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "code": "R-NACN-Q",
+      "name_uz": "NaCN reagent — asosiy modda",
+      "name_ru": "NaCN реагент — основное вещество",
+      "name_en": "NaCN reagent — assay",
+      "laboratory": "ZML",
+      "type": "R-NACN",
+      "state": "solid",
+      "groups": [
+        "FNG"
+      ],
+      "journal_no": "62",
+      "elements": [
+        {
+          "element": [
+            "NaCN miqdori (reagent)"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "code": "R-NACN-E",
+      "name_uz": "NaCN eritmasi — konsentratsiya",
+      "name_ru": "Раствор NaCN — концентрация",
+      "name_en": "NaCN solution — concentration",
+      "laboratory": "ZML",
+      "type": "R-NACN",
+      "state": "solution",
+      "groups": [
+        "FNG"
+      ],
+      "journal_no": "62",
+      "elements": [
+        {
+          "element": [
+            "NaCN konsentratsiyasi (eritma)"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "code": "R-BKK",
+      "name_uz": "BKK — asosiy modda",
+      "name_ru": "БКК — основное вещество",
+      "name_en": "Xanthate — assay",
+      "laboratory": "ZML",
+      "type": "R-BKK",
+      "state": "solid",
+      "groups": [
+        "FNG"
+      ],
+      "journal_no": "65",
+      "elements": [
+        {
+          "element": [
+            "BKK"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "code": "R-CUSO4",
+      "name_uz": "Mis kuporosi — asosiy modda",
+      "name_ru": "Медный купорос — основное вещество",
+      "name_en": "Copper sulfate — assay",
+      "laboratory": "ZML",
+      "type": "R-CUSO4",
+      "state": "solid",
+      "groups": [
+        "FNG"
+      ],
+      "journal_no": "65",
+      "elements": [
+        {
+          "element": [
+            "Mis sulfat (CuSO₄)"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "code": "R-NAOH",
+      "name_uz": "Ishqor — asosiy modda",
+      "name_ru": "Щёлочь — основное вещество",
+      "name_en": "Caustic soda — assay",
+      "laboratory": "ZML",
+      "type": "R-NAOH",
+      "state": "solid",
+      "groups": [
+        "FNG"
+      ],
+      "journal_no": "65",
+      "elements": [
+        {
+          "element": [
+            "Natriy gidroksid (NaOH)"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "code": "R-HCL",
+      "name_uz": "Xlorid kislota — konsentratsiya",
+      "name_ru": "Соляная кислота — концентрация",
+      "name_en": "Hydrochloric acid — assay",
+      "laboratory": "ZML",
+      "type": "R-HCL",
+      "state": "liquid",
+      "groups": [
+        "FNG"
+      ],
+      "journal_no": "65",
+      "elements": [
+        {
+          "element": [
+            "Xlorid kislota (HCl)"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "code": "R-NA2CO3",
+      "name_uz": "Soda — asosiy modda va yo'qotish",
+      "name_ru": "Сода — основное вещество и потери",
+      "name_en": "Soda ash — assay and LOI",
+      "laboratory": "ZML",
+      "type": "R-NA2CO3",
+      "state": "powder",
+      "groups": [
+        "FNG"
+      ],
+      "journal_no": "65",
+      "elements": [
+        {
+          "element": [
+            "Natriy karbonat (Na₂CO₃)"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        },
+        {
+          "element": [
+            "Qizdirishdagi massa yo'qotilishi"
+          ],
+          "min": null,
+          "max": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "department": "TNB",
+      "title": "BKK — partiya",
+      "profile": "R-BKK",
+      "group": "FNG"
+    },
+    {
+      "department": "TNB",
+      "title": "Mis kuporosi — partiya",
+      "profile": "R-CUSO4",
+      "group": "FNG"
+    },
+    {
+      "department": "TNB",
+      "title": "Ishqor (NaOH) — partiya",
+      "profile": "R-NAOH",
+      "group": "FNG"
+    },
+    {
+      "department": "TNB",
+      "title": "Xlorid kislota — partiya",
+      "profile": "R-HCL",
+      "group": "FNG"
+    },
+    {
+      "department": "TNB",
+      "title": "Soda (Na₂CO₃) — partiya",
+      "profile": "R-NA2CO3",
+      "group": "FNG"
+    },
+    {
+      "department": "TNB",
+      "title": "NaCN — partiya",
+      "profile": "R-NACN-Q",
+      "group": "FNG"
+    },
+    {
+      "department": "TTG",
+      "title": "Ohak — yanchilgan",
+      "profile": "R-OHAK",
+      "group": "FNG"
+    },
+    {
+      "department": "TTG",
+      "title": "NaCN — partiya",
+      "profile": "R-NACN-Q",
+      "group": "FNG"
+    },
+    {
+      "department": "SEX4",
+      "title": "NaCN eritmasi",
+      "profile": "R-NACN-E",
+      "group": "FNG"
+    }
+  ]
+}

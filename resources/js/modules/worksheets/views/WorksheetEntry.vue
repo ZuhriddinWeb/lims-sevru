@@ -658,6 +658,7 @@ const firstTolerance = (sampleId) => Object.values(groupCalc(sampleId).tolerance
             <div>
               <p class="text-ink-muted text-[12px]">{{ t('ws.template') }}</p>
               <p class="text-ink font-medium font-mono">{{ def.code }}<span v-if="def.version" class="text-ink-faint"> · v{{ def.version }}</span></p>
+              <p v-if="def.journal_no" class="text-[12px] text-ink-muted" data-journal>{{ t('ws.journalNo') }}: {{ def.journal_no }}</p>
               <p v-if="!multi" class="text-[12px] text-ink-faint">{{ t('ws.group') }}: {{ localized(members[0]?.sample?.assigned_group, 'name') || '—' }}</p>
             </div>
             <div>

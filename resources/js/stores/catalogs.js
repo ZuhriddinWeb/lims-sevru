@@ -9,6 +9,9 @@ const SOURCES = {
   executorGroups:    { url: '/laboratory-groups', params: { all: 1, kind: 'executor' } },
   elements:          { url: '/elements',          params: { all: 1 } },
   testProfiles:      { url: '/test-profiles',     params: { all: 1 } },
+  sampleTypes:       { url: '/sample-types',      params: { all: 1 } },   // [P48]
+  sampleStates:      { url: '/sample-states',     params: { all: 1 } },   // [P48]
+  receivePoints:     { url: '/receive-points',    params: { all: 1 } },   // [P49]
   usableEquipment:   { url: '/equipment',         params: { all: 1, usable: 1 } },
   roles:             { url: '/roles',             params: { all: 1 } },
   monitoringPoints:  { url: '/monitoring-points', params: { per_page: 200 } },

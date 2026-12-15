@@ -45,6 +45,11 @@ class LimsUpgrade extends Command
         'SvodkaModuleSeeder'        => 'Jamlanma hisobot (svodka), natijalar tahlili, buyurtma shablonlari — ruxsat va menyu',
         'ScheduleModuleSeeder'      => "Grafik bo'yicha namunalar — ruxsat va menyu",
         'CentralLinkSeeder'         => 'Markaziy portalga uzatish — ruxsat va menyu', // [P44]
+        'SampleTypeModuleSeeder'    => 'Namuna turlari va holatlari — boshlang\'ich holatlar va menyu', // [P48]
+        'ReceivePointModuleSeeder'  => 'Qabul nuqtalari — menyu', // [P49]
+        'AgentModuleSeeder'         => 'Kiosk, yo\'nalishlar, Agent roli — ruxsat va menyu', // [P50]
+        'ControlModuleSeeder'       => 'Nazorat rejalari va smena navbati — ruxsat va menyu', // [P51]
+        'CipherModuleSeeder'        => 'Shifrlar, yorliqlar, maxfiy namuna — ruxsat va menyu', // [P53]
     ];
 
     public function handle(): int

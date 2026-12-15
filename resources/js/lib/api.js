@@ -55,10 +55,12 @@ api.interceptors.response.use(
       return api(config)
     }
 
-    if (status === 401 && !window.location.pathname.startsWith('/login')) {
+    // [P50] kiosk sahifasi o'z kirish ekraniga ega — umumiy login'ga yo'naltirilmaydi
+    const kiosk = window.location.pathname.startsWith('/kiosk')
+    if (status === 401 && !window.location.pathname.startsWith('/login') && !kiosk) {
       window.dispatchEvent(new CustomEvent('lims:unauthenticated'))
     }
-    if (status === 403) {
+    if (status === 403 && !kiosk) {
       window.dispatchEvent(new CustomEvent('lims:forbidden', { detail: error.response?.data }))
     }
     return Promise.reject(error)

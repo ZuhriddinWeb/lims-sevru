@@ -27,7 +27,7 @@ const savedSnapshot = ref('')
 
 const tpl = reactive({
   code: '', version: '', valid_from: '', name_uz: '', name_ru: '', name_uz_cyrl: '',
-  test_profile_id: '', number_suffix: '', number_start: 1, default_rows: 2, max_samples: '',
+  test_profile_id: '', number_suffix: '', number_start: 1, default_rows: 2, max_samples: '', journal_no: '',
   print_locale: 'uz', orientation: 'landscape', is_active: true, notes: '',
   stages: [], params: [],
 })
@@ -53,7 +53,7 @@ function toggleConsumes(col) {
 function setBlank() {
   Object.assign(tpl, {
     code: '', version: '', valid_from: '', name_uz: '', name_ru: '', name_uz_cyrl: '', test_profile_id: '',
-    number_suffix: '', number_start: 1, default_rows: 2, max_samples: '', print_locale: 'uz', orientation: 'landscape',
+    number_suffix: '', number_start: 1, default_rows: 2, max_samples: '', journal_no: '', print_locale: 'uz', orientation: 'landscape',
     is_active: true, notes: '',
     stages: [
       { key: 'shixtovka', label_uz: 'Shixtovka qildi', label_ru: 'Шихтовка', label_uz_cyrl: 'Шихтовка қилди', signers: 1 },
@@ -79,7 +79,7 @@ function fromServer(data) {
     code: data.code ?? '', version: data.version ?? '', valid_from: data.valid_from ?? '',
     name_uz: data.name_uz ?? '', name_ru: data.name_ru ?? '', name_uz_cyrl: data.name_uz_cyrl ?? '',
     test_profile_id: data.test_profile_id ?? '', number_suffix: data.number_suffix ?? '',
-    number_start: data.number_start ?? 1, default_rows: data.default_rows ?? 2, max_samples: data.max_samples ?? '',
+    number_start: data.number_start ?? 1, default_rows: data.default_rows ?? 2, max_samples: data.max_samples ?? '', journal_no: data.journal_no ?? '',
     print_locale: data.print_locale ?? 'uz', orientation: data.orientation ?? 'landscape',
     is_active: !!data.is_active, notes: data.notes ?? '',
     stages: (data.stages ?? []).map((s) => ({ label_ru: '', label_uz_cyrl: '', signers: 1, ...s })),
@@ -270,6 +270,7 @@ function payload() {
     test_profile_id: tpl.test_profile_id || null, number_suffix: tpl.number_suffix || null,
     number_start: Number(tpl.number_start) || 1, default_rows: Number(tpl.default_rows) || 2,
     max_samples: tpl.max_samples === '' || tpl.max_samples === null ? null : Number(tpl.max_samples),
+    journal_no: tpl.journal_no || null, // [P52]
     print_locale: tpl.print_locale, orientation: tpl.orientation, is_active: !!tpl.is_active,
     notes: tpl.notes || null,
     stages: definition.value.stages.map(({ key, label_uz, label_ru, label_uz_cyrl, signers }) => ({
@@ -405,6 +406,10 @@ onBeforeRouteLeave(() => (dirty.value && !window.confirm(t('ws.leaveConfirm')) ?
             <div>
               <label class="field-label">{{ t('ws.maxSamplesField') }}</label>
               <input v-model="tpl.max_samples" type="number" min="1" max="30" class="field-input tnum" :placeholder="t('ws.maxSamplesHint')">
+            </div>
+            <div>
+              <label class="field-label">{{ t('ws.journalNo') }}</label>
+              <input v-model="tpl.journal_no" maxlength="30" class="field-input font-mono" :placeholder="t('ws.journalNoHint')" data-journal-no>
             </div>
             <div>
               <label class="field-label">{{ t('ws.printLocale') }}</label>

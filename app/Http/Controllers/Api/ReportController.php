@@ -222,7 +222,7 @@ class ReportController extends Controller
 
     private function applySampleFilters($query, Request $request): void
     {
-        foreach (['period_month', 'status', 'customer_group_id', 'assigned_group_id', 'state_of_matter'] as $f) {
+        foreach (['period_month', 'status', 'customer_group_id', 'assigned_group_id', 'state_of_matter', 'sample_type_id', 'sample_state_id'] as $f) {
             if ($request->filled($f)) {
                 $query->where($f, $request->input($f));
             }

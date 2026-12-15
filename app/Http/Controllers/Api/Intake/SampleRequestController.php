@@ -28,6 +28,8 @@ use Illuminate\Validation\Rule;
  */
 class SampleRequestController extends Controller
 {
+    use \App\Http\Controllers\Concerns\LogsActivity; // [P49]
+
     public function __construct(private SampleRequests $requests)
     {
     }
@@ -37,7 +39,14 @@ class SampleRequestController extends Controller
         $q->where(fn ($w) => $w->where('status', '!=', 'draft')->orWhere('origin', 'lab'));
         $g = $user ? $this->ownGroup($user) : null;
         if ($g) {
-            $q->where(fn ($w) => $w->where('laboratory_group_id', $g)->orWhereNull('laboratory_group_id'));
+            // [P49] xodimning ish joyi (qabul nuqtasi) bo'lsa — shu nuqtaga kelgan buyurtmalar ham ko'rinadi
+            $p = \App\Services\ReceivePoints\ReceivePoints::userPoint($user);
+            $q->where(function ($w) use ($g, $p) {
+                $w->where('laboratory_group_id', $g)->orWhereNull('laboratory_group_id');
+                if ($p) {
+                    $w->orWhere('receive_point_id', $p);
+                }
+            });
         }
 
         return $q;
@@ -78,7 +87,12 @@ class SampleRequestController extends Controller
             // [P39] haqiqiy qabul vaqtini sozlamadagi chegaradan eskiroq kiritish
             'late_entry' => $user->isAdmin() || $user->hasPermission('sample_requests.late_entry'),
             'print'   => $r->status !== 'draft' && $r->number !== null,
+            // [P49] boshqa qabul nuqtasiga uzatish — hali kutilayotgan buyurtma
+            'move_point' => $receive && \App\Services\ReceivePoints\ReceivePoints::ready() && in_array($r->status, SampleRequest::WAITING, true),
         ];
+        if ($withItems) {
+            $data['point_moves'] = \App\Services\ReceivePoints\ReceivePoints::moves((int) $r->id); // [P49]
+        }
 
         return $data;
     }
@@ -104,6 +118,9 @@ class SampleRequestController extends Controller
             'my_group'    => $user->laboratory_group_id ? $this->requests->groupInfo((int) $user->laboratory_group_id) : null,
             'own_group'   => $this->ownGroup($user),
             'can_late_entry' => $user->isAdmin() || $user->hasPermission('sample_requests.late_entry'), // [P39]
+            // [P49] qabul nuqtalari va xodimning ish joyi
+            'points'      => \App\Services\ReceivePoints\ReceivePoints::options(),
+            'my_point'    => \App\Services\ReceivePoints\ReceivePoints::brief(\App\Services\ReceivePoints\ReceivePoints::userPoint($user)),
         ]);
     }
 
@@ -130,6 +147,17 @@ class SampleRequestController extends Controller
         }
         if ($request->filled('department_id')) {
             $base->where('customer_department_id', (int) $request->input('department_id'));
+        }
+        // [P49] qabul nuqtasi filtri: id | none (nuqtasiz) | mine (xodimning ish joyi)
+        if ($request->filled('point_id') && \App\Services\ReceivePoints\ReceivePoints::ready()) {
+            $pf = $request->input('point_id');
+            if ($pf === 'none') {
+                $base->whereNull('receive_point_id');
+            } elseif ($pf === 'mine') {
+                $base->where('receive_point_id', \App\Services\ReceivePoints\ReceivePoints::userPoint($request->user()) ?? 0);
+            } else {
+                $base->where('receive_point_id', (int) $pf);
+            }
         }
         // [P30] guruh filtri (hammasini ko'radigan xodim uchun; guruh xodimi baribir faqat o'zinikini ko'radi)
         if ($request->filled('group_id') && $this->requests->hasGroupColumns()) {
@@ -192,6 +220,22 @@ class SampleRequestController extends Controller
     public function show(Request $request, int $id)
     {
         return response()->json($this->payload($this->find($id), $request));
+    }
+
+    /** [P49] Buyurtmani boshqa qabul nuqtasiga uzatish (noto'g'ri nuqtaga kelgan) — sabab majburiy, tarix saqlanadi */
+    public function movePoint(Request $request, int $id)
+    {
+        $data = $request->validate([
+            'receive_point_id' => ['required', 'integer'],
+            'reason'           => ['required', 'string', 'max:500'],
+        ]);
+        $r = $this->find($id);
+        abort_unless(\App\Services\ReceivePoints\ReceivePoints::ready(), 422, 'Qabul nuqtalari hali o\'rnatilmagan');
+        abort_unless(in_array($r->status, SampleRequest::WAITING, true), 422, 'Faqat kutilayotgan buyurtmani uzatish mumkin');
+        \App\Services\ReceivePoints\ReceivePoints::move($r, (int) $data['receive_point_id'], $data['reason'], $request->user());
+        $this->logActivity('updated', $r, ['receive_point_id' => (int) $data['receive_point_id']], "Buyurtma boshqa qabul nuqtasiga uzatildi: {$r->number}");
+
+        return response()->json($this->payload($r->fresh(), $request));
     }
 
     public function store(Request $request)
@@ -269,6 +313,7 @@ class SampleRequestController extends Controller
             'samples' => collect($result['samples'])->map(fn ($s) => [
                 'id' => (int) $s->id, 'code' => $s->code, 'sample_number' => $s->sample_number, 'customer_code' => $s->customer_code,
             ])->values(),
+            'cipher_warnings' => class_exists(\App\Services\Ciphers\Ciphers::class) ? array_values(array_unique(\App\Services\Ciphers\Ciphers::$warnings)) : [], // [P53]
         ]);
     }
 

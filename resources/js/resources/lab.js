@@ -1,5 +1,7 @@
+import '@/components/norms/i18n' // [P52]
 import { localized } from '@/i18n'
 import { monthOptions } from '@/lib/format'
+import { stateOfType, syncStateWithType } from './sampleTypes' // [P48]
 
 /** [P46] Sinov profili tanlanganda — uning elementlari formada darhol belgilanadi (foydalanuvchi keyin o'zgartira oladi) */
 async function applyProfileElements(id, { form, catalogs }) {
@@ -8,6 +10,30 @@ async function applyProfileElements(id, { form, catalogs }) {
   const profile = list.find((p) => Number(p.id) === Number(id))
   const ids = (profile?.elements ?? []).map((e) => Number(e.id))
   if (ids.length) form.element_ids = ids
+}
+
+/**
+ * [P48] Namunada profil tanlanganda: elementlar (P46) + profilning namuna turi va holati (tur hali tanlanmagan bo'lsa).
+ * Holat tanlanganda — «agregat holat» (suyuq/qattiq) holatdan avtomatik.
+ */
+async function applySampleProfile(id, ctx) {
+  await applyProfileElements(id, ctx)
+  if (!id) return
+  const list = await ctx.catalogs.load('testProfiles')
+  const profile = list.find((p) => Number(p.id) === Number(id))
+  if (profile?.sample_type_id && !ctx.form.sample_type_id) {
+    ctx.form.sample_type_id = Number(profile.sample_type_id)
+    if (profile.sample_state_id) ctx.form.sample_state_id = Number(profile.sample_state_id)
+    await syncStateWithType(ctx.form.sample_type_id, ctx)
+    await applySampleState(ctx.form.sample_state_id, ctx)
+  }
+}
+
+async function applySampleState(id, { form, catalogs }) {
+  if (!id) return
+  const states = await catalogs.load('sampleStates')
+  const st = states.find((x) => Number(x.id) === Number(id))
+  if (st?.matter) form.state_of_matter = st.matter
 }
 
 /* Takrorlanadigan variantlar */
@@ -206,6 +232,9 @@ export const sampleResource = {
     { key: 'code', labelKey: 'sample.code', mono: true, primary: true, sortable: true },
     { key: 'sample_number', labelKey: 'sample.number', sortable: true },
     { key: 'customer_group', labelKey: 'sample.customerGroup', type: 'localized', base: 'name', nowrap: false },
+    // [P48] Namuna turi · holati
+    { key: 'sample_type', labelKey: 'sampleType.one', nowrap: false,
+      format: (r) => [localized(r.sample_type, 'name'), localized(r.sample_state, 'name')].filter(Boolean).join(' · ') || '—' },
     { key: 'assigned_group', labelKey: 'sample.assignedGroup', type: 'localized', base: 'name', nowrap: false },
     { key: 'state_of_matter', labelKey: 'sample.stateOfMatter',
       format: (r, { t }) => t(`sample.${r.state_of_matter}`) },
@@ -221,6 +250,8 @@ export const sampleResource = {
     { key: 'assigned_group_id', type: 'relation', labelKey: 'sample.assignedGroup', source: 'executorGroups', nullLabelKey: 'common.all' },
     { key: 'state_of_matter', type: 'select', labelKey: 'sample.stateOfMatter', nullLabelKey: 'common.all',
       options: [{ value: 'solid', labelKey: 'sample.solid' }, { value: 'liquid', labelKey: 'sample.liquid' }] },
+    { key: 'sample_type_id', type: 'relation', labelKey: 'sampleType.one', source: 'sampleTypes', nullLabelKey: 'common.all' }, // [P48]
+    { key: 'journal_no', type: 'text', labelKey: 'norm.journalNo' }, // [P52] profildagi qog'oz jurnal raqami
     { key: 'date_from', type: 'date', labelKey: 'common.dateFrom' },
     { key: 'date_to', type: 'date', labelKey: 'common.dateTo' },
     { key: 'my_group_only', type: 'switch', labelKey: 'sample.myGroupOnly' },
@@ -239,8 +270,14 @@ export const sampleResource = {
           { key: 'source_division', type: 'text', labelKey: 'sample.sourceDivision' },
           { key: 'customer_group_id', type: 'relation', labelKey: 'sample.customerGroup', source: 'customerGroups', required: true },
           { key: 'assigned_group_id', type: 'relation', labelKey: 'sample.assignedGroup', source: 'executorGroups' },
+          // [P48] Namuna turi → holat (turning holatlaridan; bitta bo'lsa avtomatik) → profil (shu turdagilar)
+          { key: 'sample_type_id', type: 'relation', labelKey: 'sampleType.one', source: 'sampleTypes',
+            onChange: async (v, ctx) => { await syncStateWithType(v, ctx); await applySampleState(ctx.form.sample_state_id, ctx) } },
+          { key: 'sample_state_id', type: 'relation', labelKey: 'sampleState.one', hintKey: 'sample.stateFromType',
+            source: 'sampleStates', filterOptions: stateOfType(), onChange: applySampleState },
           { key: 'test_profile_id', type: 'relation', labelKey: 'profile.one', hintKey: 'profile.applied',
-            source: 'testProfiles', col: 2, onChange: applyProfileElements },
+            source: 'testProfiles', col: 2, onChange: applySampleProfile,
+            filterOptions: (o, form) => !form.sample_type_id || !o.sample_type_id || Number(o.sample_type_id) === Number(form.sample_type_id) },
           { key: 'element_ids', type: 'multiselect', labelKey: 'sample.elements', hintKey: 'sample.elementsHint',
             source: 'elements', fromRelation: 'sample_elements', relationKey: 'element_id', col: 2 },
           { key: 'notes', type: 'textarea', labelKey: 'equipment.notes', col: 2, rows: 2 },

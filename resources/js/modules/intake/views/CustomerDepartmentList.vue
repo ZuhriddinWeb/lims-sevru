@@ -17,6 +17,7 @@ import { useUiStore } from '@/stores/ui'
 import { apiErrorMessage } from '../helpers'
 import { refreshDepartmentOptions } from '../sampleForm'
 import '../i18n'
+import '@/modules/ciphers/i18n' // [P53]
 
 const { t } = useI18n()
 const router = useRouter()
@@ -50,7 +51,7 @@ watch(search, () => {
 /* ---------------------------------------------------------- forma */
 const formOpen = ref(false)
 const editing = ref(null)
-const form = reactive({ code: '', name: '', contact_person: '', phone: '', notes: '', is_active: true, user_ids: [] })
+const form = reactive({ code: '', name: '', contact_person: '', phone: '', notes: '', is_active: true, is_confidential: false, user_ids: [] })
 const errors = ref({})
 const saving = ref(false)
 const portalUsers = ref([])
@@ -73,6 +74,7 @@ function openForm(row = null) {
   Object.assign(form, {
     code: row?.code ?? '', name: row?.name ?? '', contact_person: row?.contact_person ?? '',
     phone: row?.phone ?? '', notes: row?.notes ?? '', is_active: row ? !!row.is_active : true,
+    is_confidential: !!row?.is_confidential, // [P53]
     user_ids: (row?.user_ids ?? []).map(Number),
   })
   errors.value = {}
@@ -170,6 +172,7 @@ function preview(row) {
                 <span class="font-medium text-ink">{{ row.name }}</span>
                 <span v-if="row.code" class="ml-1.5 font-mono text-[12px] text-ink-faint">{{ row.code }}</span>
                 <span v-if="!row.is_active" class="ml-1.5 rounded-full bg-surface-sunken px-1.5 py-0.5 text-[11px] text-ink-muted">{{ t('intake.deps.inactive') }}</span>
+                <span v-if="row.is_confidential" class="ml-1.5 rounded-full bg-surface-sunken px-1.5 py-0.5 text-[11px] text-ink-muted">{{ t('cipher.confidential') }}</span>
               </td>
               <td class="px-4 py-2.5 text-ink-muted">
                 <span v-if="row.contact_person" class="block">{{ row.contact_person }}</span>
@@ -211,6 +214,11 @@ function preview(row) {
           <label class="inline-flex items-center gap-2 text-[13.5px] text-ink cursor-pointer">
             <input v-model="form.is_active" type="checkbox" class="rounded border-line text-assay-500 focus:ring-assay-500">
             {{ t('intake.deps.active') }}
+          </label>
+          <!-- [P53] maxfiy bo'lim -->
+          <label class="ml-4 inline-flex items-center gap-2 text-[13.5px] text-ink cursor-pointer" :title="t('cipher.confidentialDeptHint')">
+            <input v-model="form.is_confidential" type="checkbox" class="rounded border-line text-assay-500 focus:ring-assay-500" data-f="is_confidential">
+            {{ t('cipher.confidentialDept') }}
           </label>
         </div>
         <div>

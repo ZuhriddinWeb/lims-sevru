@@ -98,6 +98,18 @@ call :need database\seeders\InterlabModuleSeeder.php "seeder: InterlabModuleSeed
 call :need database\seeders\SampleIntakeModuleSeeder.php "seeder: SampleIntakeModuleSeeder"
 call :need database\seeders\InsightsModuleSeeder.php "seeder: InsightsModuleSeeder"
 call :need database\seeders\SampleRequestModuleSeeder.php "seeder: SampleRequestModuleSeeder"
+call :need database\migrations\2026_12_08_100000_create_sample_types_tables.php "Paket 48: namuna turlari"
+call :need database\seeders\SampleTypeModuleSeeder.php "seeder: SampleTypeModuleSeeder"
+call :need database\migrations\2026_12_09_100000_create_receive_points_and_user_profile.php "Paket 49: qabul nuqtalari"
+call :need database\seeders\ReceivePointModuleSeeder.php "seeder: ReceivePointModuleSeeder"
+call :need database\migrations\2026_12_10_100000_create_agent_routes_tables.php "Paket 50: kiosk va yo'nalishlar"
+call :need database\seeders\AgentModuleSeeder.php "seeder: AgentModuleSeeder"
+call :need database\migrations\2026_12_11_100000_create_control_plans_tables.php "Paket 51: nazorat rejalari"
+call :need database\seeders\ControlModuleSeeder.php "seeder: ControlModuleSeeder"
+call :need database\migrations\2026_12_12_100000_add_journal_and_norms.php "Paket 52: jurnal raqami va me'yorlar"
+call :need routes\norms.php "Paket 52: me'yorlar marshruti"
+call :need database\migrations\2026_12_13_100000_create_cipher_tables.php "Paket 53: shifrlar"
+call :need database\seeders\CipherModuleSeeder.php "seeder: CipherModuleSeeder"
 call :need app\Console\Commands\LimsUpgrade.php "lims:upgrade"
 call :need app\Console\Commands\InstallState.php "lims:install-state"
 if "%PRE%"=="1" (
@@ -292,7 +304,7 @@ echo.
 echo   Yordamchi sinovi:
 php artisan help:ask "namunani qanday royxatga olaman"
 echo.
-echo   Rejalashtirgich - 3 ta vazifa:
+echo   Rejalashtirgich vazifalari - schedules:tick va control:generate bo'lishi kerak:
 php artisan schedule:list
 echo.
 echo TAYYOR. Endi veb-server: IIS - SERVERGA_NOLDAN_ORNATISH.txt, 7-bo'lim;

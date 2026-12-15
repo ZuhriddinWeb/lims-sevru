@@ -17,9 +17,9 @@ const props = defineProps({
 
 // Qog'oz forma matnlari — chop etish tilida (interfeys tilidan mustaqil)
 const PT = {
-  uz: { sheet: 'Ishchi varaq', rowNo: '№ t/r', sampleNo: 'Namuna №', sample: 'Namuna', samples: 'Namunalar', count: 'ta', retest: 'takroriy', year: 'y.', footer: 'LIMS', ditto: '-//-', control: 'Nazorat uchun', created: 'Yaratdi', approved: 'Tasdiqladi', notApproved: 'Hali tasdiqlanmagan', code: 'Kod', date: 'Sana', scan: 'Skanerlang — varaq ma\'lumoti' },
-  uz_cyrl: { sheet: 'Ишчи варақ', rowNo: '№ т/р', sampleNo: 'Намуна №', sample: 'Намуна', samples: 'Намуналар', count: 'та', retest: 'такрорий', year: 'й.', footer: 'LIMS', ditto: '-//-', control: 'Назорат учун', created: 'Яратди', approved: 'Тасдиқлади', notApproved: 'Ҳали тасдиқланмаган', code: 'Код', date: 'Сана', scan: 'Сканерланг — варақ маълумоти' },
-  ru: { sheet: 'Рабочий лист', rowNo: '№ п/п', sampleNo: 'Проба №', sample: 'Проба', samples: 'Пробы', count: 'шт.', retest: 'повтор', year: 'г.', footer: 'LIMS', ditto: '-//-', control: 'Контрольный', created: 'Создал', approved: 'Утвердил', notApproved: 'Ещё не утверждён', code: 'Код', date: 'Дата', scan: 'Сканируйте — данные листа' },
+  uz: { sheet: 'Ishchi varaq', rowNo: '№ t/r', sampleNo: 'Namuna №', sample: 'Namuna', samples: 'Namunalar', count: 'ta', retest: 'takroriy', year: 'y.', footer: 'LIMS', ditto: '-//-', control: 'Nazorat uchun', created: 'Yaratdi', approved: 'Tasdiqladi', notApproved: 'Hali tasdiqlanmagan', code: 'Kod', date: 'Sana', scan: 'Skanerlang — varaq ma\'lumoti', journal: 'Jurnal №' },
+  uz_cyrl: { sheet: 'Ишчи варақ', rowNo: '№ т/р', sampleNo: 'Намуна №', sample: 'Намуна', samples: 'Намуналар', count: 'та', retest: 'такрорий', year: 'й.', footer: 'LIMS', ditto: '-//-', control: 'Назорат учун', created: 'Яратди', approved: 'Тасдиқлади', notApproved: 'Ҳали тасдиқланмаган', code: 'Код', date: 'Сана', scan: 'Сканерланг — варақ маълумоти', journal: 'Журнал №' },
+  ru: { sheet: 'Рабочий лист', rowNo: '№ п/п', sampleNo: 'Проба №', sample: 'Проба', samples: 'Пробы', count: 'шт.', retest: 'повтор', year: 'г.', footer: 'LIMS', ditto: '-//-', control: 'Контрольный', created: 'Создал', approved: 'Утвердил', notApproved: 'Ещё не утверждён', code: 'Код', date: 'Дата', scan: 'Сканируйте — данные листа', journal: 'Журнал №' },
 }
 
 const ws = computed(() => props.ws)
@@ -283,7 +283,7 @@ const signLines = computed(() => {
 
     <footer class="mt-5 flex items-end justify-between text-[8pt]">
       <span>{{ pt.footer }} · № {{ ws.number }} · {{ multi ? `${members.length} ${pt.count}` : members[0]?.sample?.code }}</span>
-      <span class="font-semibold text-[9pt]">{{ def.code }}</span>
+      <span class="font-semibold text-[9pt]">{{ def.code }}<template v-if="def.journal_no"> · {{ pt.journal }} {{ def.journal_no }}</template></span>
     </footer>
   </article>
 </template>

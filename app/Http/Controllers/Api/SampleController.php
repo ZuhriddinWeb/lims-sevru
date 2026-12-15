@@ -20,7 +20,7 @@ class SampleController extends Controller
         $query = Sample::query()->with([
             'customerGroup', 'registeringLab', 'registeringGroup',
             'assignedGroup', 'registeredBy',
-            'sampleElements.element',
+            'sampleElements.element', 'sampleType', 'sampleState',
         ])->withCount('sampleElements');
 
         // Qidiruv — proba raqami yoki shifr bo'yicha (TZ: поиск по дате или по номеру)
@@ -28,6 +28,7 @@ class SampleController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('code', 'like', "%$search%")
                   ->orWhere('sample_number', 'like', "%$search%")
+                  ->orWhere('customer_code', $search) // [P53] skanerlangan shifr (aniq moslik)
                   ->orWhere('source_document', 'like', "%$search%");
             });
         }
@@ -58,6 +59,17 @@ class SampleController extends Controller
         if ($request->filled('state_of_matter')) {
             $query->where('state_of_matter', $request->input('state_of_matter'));
         }
+        // [P48] Namuna turi va holati bo'yicha — masalan, «bo'tanaga oid barcha tahlillar»
+        // [P52] Qog'oz jurnal raqami bo'yicha (profilda yozilgan)
+        if ($request->filled('journal_no') && \Illuminate\Support\Facades\Schema::hasColumn('test_profiles', 'journal_no')) {
+            $query->whereIn('test_profile_id', \App\Models\TestProfile::where('journal_no', trim((string) $request->input('journal_no')))->select('id'));
+        }
+        if ($request->filled('sample_type_id')) {
+            $query->where('sample_type_id', $request->input('sample_type_id'));
+        }
+        if ($request->filled('sample_state_id')) {
+            $query->where('sample_state_id', $request->input('sample_state_id'));
+        }
 
         // TZ — guruhlar faqat o'ziga yuborilgan probalarni ko'radi.
         // samples.view_all ruxsati bo'lmaganlar uchun bu majburiy (serverda).
@@ -82,11 +94,13 @@ class SampleController extends Controller
 
     public function show(Sample $sample)
     {
-        return $sample->load([
+        $sample->load([
             'customerGroup', 'registeringLab', 'registeringGroup', 'assignedGroup',
-            'registeredBy', 'starter', 'sampleElements.element', 'sampleElements.resultEnteredBy',
+            'registeredBy', 'starter', 'sampleElements.element', 'sampleElements.resultEnteredBy', 'sampleType', 'sampleState',
             'sampleElements.equipment:id,name,serial_number',
         ]);
+
+        return \App\Services\Norms\ProfileNorms::decorate($sample); // [P52] me'yor va baho
     }
 
     // Probani ro'yxatga olish (Texnologik laboratoriya)
@@ -100,12 +114,15 @@ class SampleController extends Controller
             'registering_lab_id'   => ['nullable', 'exists:laboratories,id'],
             'registering_group_id' => ['nullable', 'exists:laboratory_groups,id'],
             'assigned_group_id'    => ['nullable', 'exists:laboratory_groups,id'],
-            'state_of_matter'      => ['required', 'in:liquid,solid'],
+            'state_of_matter'      => ['required_without:sample_state_id', 'nullable', 'in:liquid,solid'],
             'notes'                => ['nullable', 'string'],
             'test_profile_id'      => ['nullable', 'exists:test_profiles,id'],
             'element_ids'          => ['required_without:test_profile_id', 'array'],
             'element_ids.*'        => ['exists:elements,id'],
+            'sample_type_id'       => ['nullable', 'integer', 'exists:sample_types,id'],   // [P48]
+            'sample_state_id'      => ['nullable', 'integer', 'exists:sample_states,id'],  // [P48]
         ]);
+        $data = $this->withTypeAndState($data);
 
         $sample = DB::transaction(function () use ($data) {
             $now = now();
@@ -127,6 +144,8 @@ class SampleController extends Controller
                 'assigned_at'          => ! empty($data['assigned_group_id']) ? $now : null,
                 'notes'                => $data['notes'] ?? null,
                 'test_profile_id'      => $data['test_profile_id'] ?? null,
+                'sample_type_id'       => $data['sample_type_id'] ?? null,
+                'sample_state_id'      => $data['sample_state_id'] ?? null,
             ]);
 
             // Elementlar: qo'lda tanlangan yoki profildan olingan (TZ 2.10)
@@ -142,18 +161,26 @@ class SampleController extends Controller
 
     public function update(Request $request, Sample $sample)
     {
+        // [P53] Maxfiy namuna: manbani ko'rmaydigan foydalanuvchi uni o'zgartira olmaydi (yashirin maydonlar asl qiymatida qoladi)
+        if (class_exists(\App\Services\Ciphers\Confidential::class) && \App\Services\Ciphers\Confidential::hides($sample)) {
+            $request->merge(collect(\App\Services\Ciphers\Confidential::SOURCE_FIELDS)
+                ->filter(fn ($f) => $request->exists($f))->mapWithKeys(fn ($f) => [$f => $sample->getAttributes()[$f] ?? null])->all());
+        }
         $data = $request->validate([
             'sample_number'        => ['required', 'string', 'max:191'],
             'source_document'      => ['nullable', 'string', 'max:191'],
             'source_division'      => ['nullable', 'string', 'max:191'],
             'customer_group_id'    => ['nullable', 'exists:laboratory_groups,id'],
             'assigned_group_id'    => ['nullable', 'exists:laboratory_groups,id'],
-            'state_of_matter'      => ['required', 'in:liquid,solid'],
+            'state_of_matter'      => ['required_without:sample_state_id', 'nullable', 'in:liquid,solid'],
             'notes'                => ['nullable', 'string'],
             'test_profile_id'      => ['nullable', 'exists:test_profiles,id'],
             'element_ids'          => ['nullable', 'array'],
             'element_ids.*'        => ['exists:elements,id'],
+            'sample_type_id'       => ['nullable', 'integer', 'exists:sample_types,id'],   // [P48]
+            'sample_state_id'      => ['nullable', 'integer', 'exists:sample_states,id'],  // [P48]
         ]);
+        $data = $this->withTypeAndState($data, partial: true);
 
         DB::transaction(function () use ($sample, $data) {
             $sample->update(collect($data)->except('element_ids')->all());
@@ -172,6 +199,40 @@ class SampleController extends Controller
         $this->logActivity('updated', $sample, $data, "Proba yangilandi: {$sample->code}");
 
         return response()->json($this->show($sample));
+    }
+
+    /**
+     * [P48] Namuna turi va holati: tur bo'sh bo'lsa — profildan olinadi; holat tur holatlaridan bo'lishi kerak.
+     * Holat tanlangan bo'lsa — eski «agregat holat» (suyuq/qattiq) undan avtomatik to'ldiriladi.
+     */
+    private function withTypeAndState(array $data, bool $partial = false): array
+    {
+        // Tahrirda tur/holat yuborilmagan bo'lsa (eski mijoz) — ularga tegilmaydi
+        if ($partial && ! array_key_exists('sample_type_id', $data) && ! array_key_exists('sample_state_id', $data)) {
+            return $data;
+        }
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('samples', 'sample_type_id')) {
+            unset($data['sample_type_id'], $data['sample_state_id']);
+
+            return $data;
+        }
+        if (empty($data['sample_type_id']) && ! empty($data['test_profile_id'])) {
+            $profile = \App\Models\TestProfile::find($data['test_profile_id']);
+            if ($profile?->sample_type_id) {
+                $data['sample_type_id'] = $profile->sample_type_id;
+                $data['sample_state_id'] = $data['sample_state_id'] ?? $profile->sample_state_id;
+            }
+        }
+        $type = ! empty($data['sample_type_id']) ? (int) $data['sample_type_id'] : null;
+        $state = ! empty($data['sample_state_id']) ? (int) $data['sample_state_id'] : null;
+        $data['sample_type_id'] = $type;
+        $data['sample_state_id'] = \App\Services\SampleTypes\TypeSuggester::resolveState($type, $state);
+        if ($data['sample_state_id']) {
+            $data['state_of_matter'] = \App\Models\SampleState::whereKey($data['sample_state_id'])->value('matter') ?: ($data['state_of_matter'] ?? 'solid');
+        }
+        $data['state_of_matter'] = $data['state_of_matter'] ?? 'solid';
+
+        return $data;
     }
 
     /** Qo'lda tanlangan elementlar, bo'lmasa — profil elementlari (TZ 2.10) */
@@ -348,13 +409,7 @@ class SampleController extends Controller
     // Noyob shifr generatsiyasi: PR-YYYYMM-NNNN
     private function generateCode(): string
     {
-        $prefix = 'PR-' . now()->format('Ym') . '-';
-        // withTrashed() — o'chirilgan probalarni ham hisobga olib, takror shifr bermaydi
-        $last = Sample::withTrashed()
-            ->where('code', 'like', $prefix . '%')
-            ->orderByDesc('code')->first();
-        $num = $last ? ((int) substr($last->code, -4)) + 1 : 1;
-
-        return $prefix . str_pad((string) $num, 4, '0', STR_PAD_LEFT);
+        // withTrashed() — o'chirilgan probalarni ham hisobga oladi; [P51] 9999 dan keyin ham to'g'ri
+        return \App\Services\Samples\SampleRequests::nextCodeFor('PR-' . now()->format('Ym') . '-');
     }
 }

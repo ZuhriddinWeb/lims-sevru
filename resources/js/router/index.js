@@ -15,6 +15,20 @@ const routes = [
     meta: { guest: true },
   },
 
+  // [P50] Kiosk — zavod hududidagi planshet: o'z kirish ekrani (tabel + PIN), menyusiz, to'liq ekran
+  {
+    path: "/kiosk",
+    name: "kiosk",
+    component: () => import("@/modules/agents/views/Kiosk.vue"),
+  },
+  // [P53] Yorliq / shifr varag'ini chop etish — menyusiz alohida oyna
+  {
+    path: "/print/labels",
+    name: "print-labels",
+    component: () => import("@/modules/ciphers/views/LabelPrint.vue"),
+    meta: { auth: true },
+  },
+
   {
     path: "/",
     component: AppLayout,
@@ -138,6 +152,26 @@ const routes = [
         component: () => import("@/views/ResourcePage.vue"),
         meta: { permission: "catalog.view", resource: "test_profiles" },
       },
+      // [P48] Namuna turlari va holatlari
+      {
+        path: "sample-types",
+        name: "sample-types",
+        component: () => import("@/views/ResourcePage.vue"),
+        meta: { permission: "catalog.view", resource: "sample_types" },
+      },
+      {
+        path: "sample-states",
+        name: "sample-states",
+        component: () => import("@/views/ResourcePage.vue"),
+        meta: { permission: "catalog.view", resource: "sample_states" },
+      },
+      // [P49] Qabul nuqtalari
+      {
+        path: "receive-points",
+        name: "receive-points",
+        component: () => import("@/views/ResourcePage.vue"),
+        meta: { permission: "catalog.view", resource: "receive_points" },
+      },
 
       /* ---- Administratsiya ---- */
       {
@@ -200,6 +234,33 @@ const routes = [
       /* ---- [P16] Rahbariyat paneli 2.0 (eski panel: /executive/classic) va smenalar ---- */
       ...insightsRoutes,
       ...centralRoutes,
+      // [P50] Yo'nalishlar va agentlar (laboratoriya va buyurtmachi mas'uli)
+      {
+        path: "agent-routes",
+        name: "agent-routes",
+        component: () => import("@/modules/agents/views/AgentRoutes.vue"),
+        meta: { permission: ["agent_routes.manage", "portal.routes"] },
+      },
+      // [P51] Nazorat rejalari va smena navbati
+      {
+        path: "control-plans",
+        name: "control-plans",
+        component: () => import("@/modules/control/views/ControlPlans.vue"),
+        meta: { permission: "control_plans.manage" },
+      },
+      // [P53] Shifrlar
+      {
+        path: "ciphers",
+        name: "ciphers",
+        component: () => import("@/modules/ciphers/views/Ciphers.vue"),
+        meta: { permission: ["ciphers.print", "ciphers.manage"] },
+      },
+      {
+        path: "control-board",
+        name: "control-board",
+        component: () => import("@/modules/control/views/ControlBoard.vue"),
+        meta: { permission: ["control_board.view", "control_board.receive"] },
+      },
       {
         path: ":pathMatch(.*)*",
         name: "not-found",
