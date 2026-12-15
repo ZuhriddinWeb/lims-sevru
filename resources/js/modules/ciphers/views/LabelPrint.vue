@@ -78,7 +78,13 @@ const sheetStyle = computed(() => (s.value?.page === 'label'
 const doPrint = () => window.print()
 const doClose = () => window.close()
 const cell = computed(() => ({ width: `${s.value.label_w}mm`, height: `${s.value.label_h}mm` }))
-const qrSize = computed(() => `${Math.max(8, Math.min(s.value.label_h - 4, s.value.label_w * 0.42))}mm`)
+const qrMm = computed(() => (s.value.show_qr ? Math.max(8, Math.min(s.value.label_h - 4, s.value.label_w * 0.42)) : 0))
+const qrSize = computed(() => `${qrMm.value}mm`)
+// Kod yorliqqa sig'sin: matn eni = yorliq − QR − chetlar; bir belgi ≈ 0,62 shrift o'lchami (monospace)
+const codeFont = (code) => {
+  const room = s.value.label_w - qrMm.value - (qrMm.value ? 1.5 : 0) - 3.6
+  return `${Math.max(2.4, Math.min(4.2, room / (String(code).length * 0.62))).toFixed(2)}mm`
+}
 </script>
 
 <template>
@@ -98,7 +104,7 @@ const qrSize = computed(() => `${Math.max(8, Math.min(s.value.label_h - 4, s.val
           <path :d="it.qr.d" fill="#000" />
         </svg>
         <div class="lp-txt">
-          <div class="lp-code">{{ it.code }}</div>
+          <div class="lp-code" :style="{ fontSize: codeFont(it.code) }">{{ it.code }}</div>
           <div v-for="(l, k) in it.lines" :key="k" class="lp-line">{{ l }}</div>
         </div>
       </div>

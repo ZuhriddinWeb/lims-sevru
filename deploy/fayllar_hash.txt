@@ -390,7 +390,7 @@ resources\js\modules\control\i18n.js | 9e0370e1efebd25bc41335d50082a06dd3d4563ec
 resources\js\modules\control\views\ControlBoard.vue | a7179285c840de39bb1cf74fe0494b90e5f5ab45b212c70631016551c5f4b841 | paket53_shifrlar
 resources\js\modules\control\views\ControlPlans.vue | c541bf65426de27245e40e53a57469f43206711876de3933fc85d2df93657e3c | paket53_shifrlar
 routes\control.php | 567da3278222717c5b79cc4f33fcff768e649ae05566329bd687e19ca97a0eb2 | paket51_rejali_oqim
-tests\Feature\P51ControlPlansTest.php | e138e3004b96b75bf3a7c0a053d10d32426c7b5bf71233d4992a48692aeb4454 | paket51_rejali_oqim
+tests\Feature\P51ControlPlansTest.php | 6e4cae3925ad13bfcc8e03ff78a69f9b9208244ab2fbe75a98916784a737e870 | fng_javoblar_1412
 app\Console\Commands\SettingsImport.php | 8b1f67eec045c1823466fd5df8385b202e661d137fc165c215a2f0354addf289 | paket52_jurnal_meyorlar
 app\Http\Controllers\Api\Norms\ProfileNormController.php | 4a4cc07dc2ab811181dae2ec9a8fa61bb06ffaab65ab93a87f628fb1d268e026 | paket52_jurnal_meyorlar
 app\Providers\JournalNormsServiceProvider.php | 3e66efaf3764b855eeb6b0359ee129c0721a13e27fdc6a355a1a8d199c0b883a | paket52_jurnal_meyorlar
