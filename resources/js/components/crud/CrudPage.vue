@@ -27,10 +27,13 @@ const crud = useCrud(props.resource)
 const { rows, meta, loading, saving, errors, params } = crud
 
 /* ---------- Ruxsatlar: tugmalar shu asosda ko'rinadi ---------- */
+// Resursdagi permissionOverrides (masalan, kataloglar: create/update/delete → catalog.manage) hisobga olinadi;
+// «{p}.manage» ruxsati bor foydalanuvchi ham qo'sha/tahrirlay/o'chira oladi (kataloglarda faqat view/manage bor).
 const p = props.resource.permission
-const canCreate = computed(() => !p || auth.can(`${p}.create`))
-const canUpdate = computed(() => !p || auth.can(`${p}.update`))
-const canDelete = computed(() => !p || auth.can(`${p}.delete`))
+const allowed = (a) => !p || auth.can([props.resource.permissionOverrides?.[a] ?? `${p}.${a}`, `${p}.manage`])
+const canCreate = computed(() => allowed('create'))
+const canUpdate = computed(() => allowed('update'))
+const canDelete = computed(() => allowed('delete'))
 
 /* ---------- Forma ---------- */
 const formOpen = ref(false)

@@ -3,6 +3,7 @@
  * [Paket 53] Yorliqlarni chop etish — menyusiz alohida oyna.
  *   /print/labels?batch=12      — smena shifr varag'i (oldindan chop etilgan kodlar)
  *   /print/labels?samples=1,2,3 — qabul qilingan namunalar yorlig'i (ichki shifr)
+ *   /print/labels?codes=A,B     — [P54] bo'lim yoki kiosk: berilgan shifrlar (jadval / avtomatik rejim)
  * O'lcham sozlamadan: A4 varaqda katakchalar yoki termo-printerda har yorliq alohida sahifa.
  */
 import { computed, nextTick, onMounted, ref } from 'vue'
@@ -37,6 +38,11 @@ onMounted(async () => {
       head.value = data
       const sub = [data.department, [data.shift_date?.split('-').reverse().join('.'), data.shift].filter(Boolean).join(' · ')].filter(Boolean)
       items.value = data.codes.filter((c) => c.status !== 'void').map((c) => ({ code: c.code, lines: sub, qr: qr(c.code) }))
+    } else if (route.query.codes) { // [P54] bo'lim / kiosk: berilgan shifrlar yorlig'i
+      const { data } = await api.get('/portal/ciphers/labels', { params: { codes: String(route.query.codes) } })
+      s.value = data.settings
+      items.value = data.labels.map((l) => ({ code: l.code, lines: l.lines, qr: qr(l.code) }))
+      window.addEventListener('afterprint', () => api.post('/portal/ciphers/printed', { codes: data.labels.map((l) => l.code) }).catch(() => {}), { once: true })
     } else {
       const { data } = await api.get('/ciphers/labels/samples', { params: { ids: String(route.query.samples ?? '') } })
       s.value = data.settings

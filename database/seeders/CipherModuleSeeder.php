@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
  *   ciphers.manage     — yorliq sozlamalari (lab_head)
  *   ciphers.see_source — maxfiy namunaning nuqtasi va buyurtmachisini ko'rish (lab_head, operator).
  *                        Tahlilchida yo'q: maxfiy namunada faqat ichki shifrni ko'radi.
+ *   portal.ciphers     — [P54] bo'lim xodimi: kunlik shifrlar va yorliqlar (customer, agent); menyu «Shifrlarim».
  */
 class CipherModuleSeeder extends Seeder
 {
@@ -23,6 +24,8 @@ class CipherModuleSeeder extends Seeder
         'ciphers.print' => [['lab_head', 'operator'], 'Шифры — печать', 'Shifrlar — chop etish', 'Ciphers — print'],
         'ciphers.manage' => [['lab_head'], 'Шифры — настройки этикеток', 'Shifrlar — yorliq sozlamalari', 'Ciphers — label settings'],
         'ciphers.see_source' => [['lab_head', 'operator'], 'Конфиденциальные пробы — видеть источник', "Maxfiy namuna — manbani ko'rish", 'Confidential samples — see source'],
+        // [P54] Buyurtmachi bo'lim: kunlik shifrlar va yorliqlarni o'zi chop etadi (jadval / avtomatik rejim)
+        'portal.ciphers' => [['customer', 'agent'], 'Портал — шифры и этикетки подразделения', "Portal — bo'lim shifrlari va yorliqlari", 'Portal — department ciphers & labels'],
     ];
 
     public function run(): void
@@ -41,6 +44,11 @@ class CipherModuleSeeder extends Seeder
                     }
                 }
             }
+            MenuItem::firstOrCreate(['key' => 'portal_ciphers'], [ // [P54] buyurtmachi menyusida «Shifrlarim»
+                'title_uz' => 'Shifrlarim', 'title_ru' => 'Мои шифры', 'title_en' => 'My ciphers',
+                'icon' => 'qr-code', 'route' => 'portal-ciphers', 'permission' => 'portal.ciphers',
+                'parent_id' => null, 'sort_order' => 4, 'is_active' => true,
+            ]);
             MenuItem::firstOrCreate(['key' => 'ciphers'], [
                 'title_uz' => 'Shifrlar', 'title_ru' => 'Шифры', 'title_en' => 'Ciphers',
                 'icon' => 'qr-code', 'route' => 'ciphers', 'permission' => 'ciphers.print',

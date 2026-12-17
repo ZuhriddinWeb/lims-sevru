@@ -35,9 +35,14 @@ class Ciphers
         'show_qr'   => true,
         'prefix'    => 'S',
         'max_batch' => 200,
+        'mode'      => 'manual', // [P54] manual | schedule | auto — bo'limda alohida tanlanmagan bo'lsa
+        'days_ahead' => 1,       // [P54] jadval rejimi: necha kun oldindan tayyorlanadi
     ];
 
-    private const LIMITS = ['cols' => [1, 8], 'rows' => [1, 30], 'label_w' => [20, 200], 'label_h' => [10, 150], 'margin' => [0, 30], 'gap' => [0, 20], 'max_batch' => [10, 1000]];
+    /** [P54] Shifr berish rejimlari */
+    public const MODES = ['manual', 'schedule', 'auto'];
+
+    private const LIMITS = ['cols' => [1, 8], 'rows' => [1, 30], 'label_w' => [20, 200], 'label_h' => [10, 150], 'margin' => [0, 30], 'gap' => [0, 20], 'max_batch' => [10, 1000], 'days_ahead' => [0, 7]];
 
     public static function ready(): bool
     {
@@ -65,13 +70,16 @@ class Ciphers
         foreach (self::LIMITS as $k => [$min, $max]) {
             if (isset($v[$k]) && is_numeric($v[$k])) {
                 $out[$k] = max($min, min($max, round((float) $v[$k], 1)));
-                if (in_array($k, ['cols', 'rows', 'max_batch'], true)) {
+                if (in_array($k, ['cols', 'rows', 'max_batch', 'days_ahead'], true)) {
                     $out[$k] = (int) $out[$k];
                 }
             }
         }
         if (in_array($v['page'] ?? null, ['A4', 'label'], true)) {
             $out['page'] = $v['page'];
+        }
+        if (in_array($v['mode'] ?? null, self::MODES, true)) {
+            $out['mode'] = $v['mode'];
         }
         if (array_key_exists('show_qr', $v)) {
             $out['show_qr'] = (bool) filter_var($v['show_qr'], FILTER_VALIDATE_BOOLEAN);
@@ -85,7 +93,7 @@ class Ciphers
 
     public function saveSettings(array $v, User $user): array
     {
-        $clean = self::clean($v);
+        $clean = self::clean($v + $this->settings()); // [P54] berilmagan kalitlar (rejim) saqlanib qoladi
         AppSetting::updateOrCreate(['key' => self::KEY], ['value' => json_encode($clean), 'updated_by' => $user->id]);
 
         return $clean;

@@ -136,6 +136,9 @@ class ControlPlans
             // Rejadan olib tashlangan (hali kelmagan) — o'chiriladi
             foreach ($existing as $key => $row) {
                 if (! isset($want[$key]) && $row->status === 'expected') {
+                    if (class_exists(\App\Services\Ciphers\CipherModes::class)) { // [P54] oldindan berilgan shifr — bekor
+                        \App\Services\Ciphers\CipherModes::release($row);
+                    }
                     $row->delete();
                     $n++;
                 }
@@ -216,6 +219,7 @@ class ControlPlans
                 'elements' => array_values(array_filter(array_map(fn ($id) => $elements[$id] ?? null, (array) $r->element_ids))),
                 'sample_id' => $r->sample_id, 'sample_code' => $r->sample_id ? ($sampleCodes[$r->sample_id] ?? null) : null,
                 'received_at' => $r->received_at?->format('H:i'), 'skip_reason' => $r->skip_reason,
+                'cipher' => $r->getAttribute('cipher_code'), // [P54] oldindan berilgan shifr (skaner bilan belgilash)
             ];
         }
         $sheets = DB::table('control_shift_sheets as c')->join('worksheets as w', 'w.id', '=', 'c.worksheet_id')
@@ -257,7 +261,9 @@ class ControlPlans
 
         $created = [];
         DB::transaction(function () use ($plan, $rows, $user, $at, $deptName, $units, $matter, &$created) {
+            $modes = class_exists(\App\Services\Ciphers\CipherModes::class) ? app(\App\Services\Ciphers\CipherModes::class) : null; // [P54]
             foreach ($rows as $r) {
+                $cipher = $modes?->forReceive($plan, $r); // [P54] jadval / avtomatik rejim: namuna shifri
                 $sample = Sample::create([
                     'code'                 => $this->requests->nextSampleCode(),
                     'sample_number'        => $r->point?->code,
@@ -277,7 +283,7 @@ class ControlPlans
                 ] : []));
                 SampleIntake::apply($sample, array_filter([
                     'customer_department_id' => $plan->customer_department_id,
-                    'customer_code'          => $r->point?->code,
+                    'customer_code'          => $cipher ?: $r->point?->code,
                     'received_by'            => $user->id,
                 ], fn ($v) => $v !== null));
                 if (! empty($plan->is_confidential) && class_exists(\App\Services\Ciphers\Ciphers::class)) { // [P53] maxfiy reja

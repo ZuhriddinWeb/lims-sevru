@@ -5,10 +5,11 @@
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Delete, LogOut, MapPin, Send, UserRound } from 'lucide-vue-next'
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Delete, LogOut, MapPin, Send, Tag, UserRound } from 'lucide-vue-next'
 import api, { resetCsrf } from '@/lib/api'
 import { localized, setI18nLocale } from '@/i18n'
 import '../i18n'
+import { openLabels } from '@/modules/ciphers/i18n' // [P54] avtomatik shifr yorliqlari
 
 const { t, locale } = useI18n()
 
@@ -21,6 +22,7 @@ const ctx = ref(null)
 const deptId = ref(null)
 const picked = reactive({}) // routeId -> shifr
 const result = ref([])
+const ciphers = ref([]) // [P54] tizim bergan shifrlar — yorliqni shu yerda chop etish
 
 /* ---------------- Kirish ---------------- */
 const entry = computed(() => (phase.value === 'pin' ? pin : tabel))
@@ -91,6 +93,7 @@ async function send() {
       items: pickedIds.value.map((id) => ({ route_id: id, customer_code: picked[id] || null })),
     })
     result.value = data.requests
+    ciphers.value = data.ciphers ?? []
     phase.value = 'done'
     touch(20)
   } catch (e) {
@@ -223,6 +226,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
           <div v-if="r.id in picked" class="mt-3" @click.stop>
             <label class="text-[14px] text-ink-muted">{{ t('kiosk.code') }}</label>
             <input v-model="picked[r.id]" class="field-input h-14 text-[20px] font-mono mt-1" maxlength="64" :data-code="r.id">
+            <p v-if="dept?.cipher_auto" class="mt-1 text-[14px] text-assay-600" data-cipher-auto>{{ t('cmode.kioskAuto') }}</p>
           </div>
         </div>
       </div>
@@ -251,6 +255,8 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
             </div>
           </div>
         </div>
+        <button v-if="ciphers.length" class="mt-8 mr-3 h-16 px-8 rounded-xl border-2 border-assay-500 text-assay-600 text-[21px] font-semibold inline-flex items-center gap-2"
+          data-kiosk-labels @click="openLabels({ codes: ciphers.join(',') }); touch(60)"><Tag :size="22" /> {{ t('cmode.kioskPrint', { n: ciphers.length }) }}</button>
         <button class="mt-8 h-16 px-10 rounded-xl bg-assay-500 text-white text-[21px] font-semibold" @click="logout">{{ t('kiosk.finish') }}</button>
         <p class="mt-3 text-[15px] text-ink-faint">{{ t('kiosk.autoOut', { s: left }) }}</p>
       </div>

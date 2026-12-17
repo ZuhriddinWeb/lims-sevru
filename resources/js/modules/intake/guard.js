@@ -14,6 +14,7 @@ export const PORTAL_PAGES = [
   'portal-templates', 'portal-template-new', 'portal-template', // [P33] Shablonlarim
   'portal-schedule', 'portal-schedule-new', 'portal-schedule-edit', 'portal-schedule-run', 'portal-schedule-day', // [P36] Grafigim
   'kiosk', 'agent-routes', // [P50] kiosk; buyurtmachi mas'uli — yo'nalishlar va agentlar
+  'portal-ciphers', 'print-labels', // [P54] Shifrlarim, yorliq chop etish
 ]
 
 export function isPortalUser(user) {

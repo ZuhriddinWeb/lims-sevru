@@ -250,5 +250,15 @@ class P50KioskAgentsTest extends TestCase
         // laboratoriya ko'radi
         $list = $this->actingAs($this->head)->getJson('/api/sample-requests?tab=waiting')->json('data');
         $this->assertCount(2, $list);
+
+        // [P54] Avtomatik shifr: agent kod yozmaydi — tizim beradi, kiosk yorliqni chop etadi
+        DB::table('customer_departments')->where('id', $this->dept->id)->update(['cipher_mode' => 'auto']);
+        \Illuminate\Support\Facades\Auth::guard('web')->logout();
+        $this->assertTrue($this->kiosk('T100')->assertOk()->json('departments.0.cipher_auto'));
+        $res = $this->postJson('/api/portal/kiosk/submit', ['department_id' => $this->dept->id, 'items' => [['route_id' => $r2]]])->assertOk()->json();
+        $this->assertCount(1, $res['ciphers']);
+        $this->assertSame($res['ciphers'], $res['requests'][0]['codes']);
+        $this->assertSame('DP', DB::table('cipher_codes')->where('code', $res['ciphers'][0])->value('label'));
+        $this->getJson('/api/portal/ciphers/labels?codes=' . $res['ciphers'][0])->assertOk()->assertJsonCount(1, 'labels');
     }
 }

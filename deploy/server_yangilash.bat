@@ -94,6 +94,8 @@ call :need database\migrations\2026_12_12_100000_add_journal_and_norms.php "Pake
 call :need routes\norms.php "Paket 52: me'yorlar marshruti"
 call :need database\migrations\2026_12_13_100000_create_cipher_tables.php "Paket 53: shifrlar"
 call :need database\seeders\CipherModuleSeeder.php "seeder: CipherModuleSeeder"
+call :need database\migrations\2026_12_15_100000_add_cipher_modes.php "Paket 54: shifr berish rejimlari"
+call :need app\Services\Ciphers\CipherModes.php "Paket 54: shifr rejimlari xizmati"
 call :need app\Console\Commands\LimsUpgrade.php "lims:upgrade"
 call :need app\Console\Commands\InstallState.php "lims:install-state"
 if "%PRE%"=="1" (
@@ -202,7 +204,7 @@ if errorlevel 1 (
 echo.
 echo   Server holatiga qarab 1 tadan 23 tagacha bo'lishi mumkin - ro'yxat SERVERGA_YANGILASH.txt, 4-jadvalda.
 echo   Nomi 2026_10_, 2026_11_ yoki 2026_12_ bilan boshlanmagan migratsiya bo'lsa - to'xtating va ichini ko'ring.
-echo   Paket 48-53: 2026_12_08 ... 2026_12_13 (6 ta) - faqat yangi jadval va ustun qo'shadi.
+echo   Paket 48-54: 2026_12_08 ... 2026_12_15 (7 ta) - faqat yangi jadval va ustun qo'shadi.
 set /p GO=Shu migratsiyalar bajarilsinmi? [ha/yoq]:
 if /i not "%GO%"=="ha" (
   echo   To'xtatildi. Sayt texnik rejimda: ochish uchun  php artisan up

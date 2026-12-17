@@ -255,6 +255,13 @@ const routes = [
         component: () => import("@/modules/ciphers/views/Ciphers.vue"),
         meta: { permission: ["ciphers.print", "ciphers.manage"] },
       },
+      // [P54] Bo'lim shifrlari: buyurtmachi «Shifrlarim», laboratoriya — istalgan bo'lim
+      {
+        path: "portal/ciphers",
+        name: "portal-ciphers",
+        component: () => import("@/modules/ciphers/views/PortalCiphers.vue"),
+        meta: { permission: ["portal.ciphers", "kiosk.use", "ciphers.print", "ciphers.manage"] },
+      },
       {
         path: "control-board",
         name: "control-board",

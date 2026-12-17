@@ -73,6 +73,8 @@ class KioskController extends Controller
             ],
             'departments' => array_map(fn ($d) => [
                 'id' => $d['id'], 'code' => $d['code'], 'name' => $d['name'], 'via' => $d['via'],
+                'cipher_auto' => class_exists(\App\Services\Ciphers\CipherModes::class) // [P54] shifr avtomatik beriladi
+                    && app(\App\Services\Ciphers\CipherModes::class)->modeFor((int) $d['id']) !== 'manual',
                 'routes' => $d['routes']->map(fn ($r) => $this->agents->routePayload($r))->values(),
             ], $this->agents->available($u)),
             'idle_seconds' => 60,
@@ -95,6 +97,10 @@ class KioskController extends Controller
             'items.*.customer_code'  => ['nullable', 'string', 'max:64'],
         ]);
         $created = $this->agents->submit($u, (int) $data['department_id'], $data['items']);
+        // [P54] avtomatik berilgan shifrlar — kioskda yorliqni darhol chop etish uchun
+        $codes = collect($created)->flatMap(fn ($r) => $r->items->pluck('customer_code'))->filter()->values()->all();
+        $ciphers = $codes && class_exists(\App\Services\Ciphers\CipherModes::class) && \App\Services\Ciphers\CipherModes::ready()
+            ? \Illuminate\Support\Facades\DB::table('cipher_codes')->whereIn('code', $codes)->pluck('code')->values()->all() : [];
         $this->logActivity('created', null, ['requests' => array_map(fn ($r) => $r->number, $created)], 'Kioskdan buyurtma: ' . count($data['items']) . ' ta namuna');
 
         return response()->json([
@@ -104,6 +110,7 @@ class KioskController extends Controller
                 'codes' => $r->items->pluck('customer_code')->filter()->values(),
                 'receive_point' => ReceivePoints::brief($r->getAttribute('receive_point_id') ? (int) $r->receive_point_id : null),
             ], $created),
+            'ciphers' => $ciphers,
         ]);
     }
 

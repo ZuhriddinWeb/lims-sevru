@@ -110,6 +110,8 @@ call :need database\migrations\2026_12_12_100000_add_journal_and_norms.php "Pake
 call :need routes\norms.php "Paket 52: me'yorlar marshruti"
 call :need database\migrations\2026_12_13_100000_create_cipher_tables.php "Paket 53: shifrlar"
 call :need database\seeders\CipherModuleSeeder.php "seeder: CipherModuleSeeder"
+call :need database\migrations\2026_12_15_100000_add_cipher_modes.php "Paket 54: shifr berish rejimlari"
+call :need app\Services\Ciphers\CipherModes.php "Paket 54: shifr rejimlari xizmati"
 call :need app\Console\Commands\LimsUpgrade.php "lims:upgrade"
 call :need app\Console\Commands\InstallState.php "lims:install-state"
 if "%PRE%"=="1" (

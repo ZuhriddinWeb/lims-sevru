@@ -4,12 +4,13 @@
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Printer, QrCode, Search, Settings } from 'lucide-vue-next'
+import { CalendarClock, Printer, QrCode, Search, Settings, Wand2 } from 'lucide-vue-next'
 import api from '@/lib/api'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import { useUiStore } from '@/stores/ui'
 import { openLabels } from '../i18n'
+import { MODES } from '../modes.i18n'
 
 const { t } = useI18n()
 const ui = useUiStore()
@@ -84,6 +85,34 @@ async function saveSettings() {
     setOpen.value = false
   } catch (e) { ui.error(errMsg(e)) } finally { busy.value = false }
 }
+/* ---- [P54] shifr berish rejimi ---- */
+const modeOpen = ref(false)
+const md = ref(null)
+async function openModes() {
+  try {
+    md.value = (await api.get('/ciphers/modes')).data
+    md.value.map = Object.fromEntries(md.value.departments.map((d) => [d.id, d.mode ?? '']))
+    modeOpen.value = true
+  } catch (e) { ui.error(errMsg(e)) }
+}
+async function saveModes() {
+  busy.value = true
+  try {
+    const departments = Object.fromEntries(Object.entries(md.value.map).map(([id, m]) => [id, m || null]))
+    await api.put('/ciphers/modes', { mode: md.value.mode, days_ahead: Number(md.value.days_ahead), departments })
+    ctx.value.settings.mode = md.value.mode
+    ui.success(t('cipher.saved'))
+    modeOpen.value = false
+  } catch (e) { ui.error(errMsg(e)) } finally { busy.value = false }
+}
+async function prepareNow() {
+  busy.value = true
+  try {
+    const { data } = await api.post('/ciphers/prepare')
+    ui.success(t('cmode.prepared', { n: data.issued, v: data.voided }))
+    await load()
+  } catch (e) { ui.error(errMsg(e)) } finally { busy.value = false }
+}
 const statusText = (s) => ({ free: t('cipher.statusFree'), used: t('cipher.statusUsed'), void: t('cipher.statusVoid') }[s] ?? s)
 </script>
 
@@ -91,6 +120,8 @@ const statusText = (s) => ({ free: t('cipher.statusFree'), used: t('cipher.statu
   <div>
     <PageHeader :title="t('cipher.title')" :subtitle="t('cipher.subtitle')">
       <template #actions>
+        <router-link :to="{ name: 'portal-ciphers' }" class="btn-outline" data-dept-ciphers><CalendarClock :size="16" /> {{ t('cmode.deptPage') }}</router-link>
+        <button v-if="ctx?.can?.manage" class="btn-outline" data-modes @click="openModes"><Wand2 :size="16" /> {{ t('cmode.modes') }}</button>
         <button v-if="ctx?.can?.manage" class="btn-outline" data-label-settings @click="openSettings"><Settings :size="16" /> {{ t('cipher.settings') }}</button>
       </template>
     </PageHeader>
@@ -169,6 +200,46 @@ const statusText = (s) => ({ free: t('cipher.statusFree'), used: t('cipher.statu
         </tbody>
       </table>
     </div>
+
+    <!-- [P54] Shifr berish rejimi -->
+    <BaseModal v-model="modeOpen" size="lg" :title="t('cmode.modes')">
+      <div v-if="md" class="space-y-4" data-modes-form>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="field-label">{{ t('cmode.global') }}</label>
+            <select v-model="md.mode" class="field-input" data-global-mode>
+              <option v-for="m in MODES" :key="m" :value="m">{{ t(`cmode.${m}`) }}</option>
+            </select>
+            <p class="mt-1 text-[12px] text-ink-faint">{{ t('cmode.globalHint') }}</p>
+          </div>
+          <div>
+            <label class="field-label">{{ t('cmode.daysAhead') }}</label>
+            <input v-model.number="md.days_ahead" type="number" min="0" max="7" class="field-input tnum w-24">
+            <p class="mt-1 text-[12px] text-ink-faint">{{ t('cmode.daysAheadHint') }}</p>
+          </div>
+        </div>
+        <table class="w-full text-[13.5px]">
+          <thead><tr class="text-left text-[12px] text-ink-faint"><th class="py-1.5 font-medium">{{ t('cmode.department') }}</th><th class="py-1.5 font-medium">{{ t('cmode.plans') }}</th><th class="py-1.5 font-medium w-64" /></tr></thead>
+          <tbody class="divide-y divide-line">
+            <tr v-for="d in md.departments" :key="d.id" :data-mode-dep="d.id">
+              <td class="py-1.5 pr-3">{{ d.name }}<span v-if="d.code" class="text-ink-faint"> ({{ d.code }})</span></td>
+              <td class="py-1.5 pr-3 text-[12.5px]" :class="d.plans.length ? 'font-mono' : 'text-ink-faint'">{{ d.plans.length ? d.plans.join(', ') : t('cmode.noPlan') }}</td>
+              <td class="py-1.5">
+                <select v-model="md.map[d.id]" class="field-input h-9">
+                  <option value="">{{ t('cmode.inherit', { m: t(`cmode.${md.mode}Short`) }) }}</option>
+                  <option v-for="m in MODES" :key="m" :value="m">{{ t(`cmode.${m}Short`) }}</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <template #footer>
+        <button class="btn-outline mr-auto" :disabled="busy" data-prepare @click="prepareNow"><CalendarClock :size="16" /> {{ t('cmode.prepare') }}</button>
+        <button class="btn-ghost" @click="modeOpen = false">{{ t('common.cancel') }}</button>
+        <button class="btn-primary" :disabled="busy" @click="saveModes">{{ t('common.save') }}</button>
+      </template>
+    </BaseModal>
 
     <BaseModal v-model="setOpen" size="md" :title="t('cipher.settings')">
       <div class="grid gap-3 sm:grid-cols-2">

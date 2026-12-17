@@ -1,5 +1,5 @@
 ===========================================================================
- ISHLAB TURGAN SERVERLARNI YANGILASH — barcha o'zgarishlar (Paket 13 … Paket 53)
+ ISHLAB TURGAN SERVERLARNI YANGILASH — barcha o'zgarishlar (Paket 13 … Paket 54)
  Holat: 2026-11-19
 ===========================================================================
 
@@ -117,6 +117,10 @@ TARTIB
   53  Shifrlar: smena shifr varag'i (A4 yoki   2 jadval (cipher_batches, cipher_codes), is_confidential ustuni
       termo-printer), namuna yorlig'i, shifr     (customer_departments, control_plans, samples). lims:upgrade:
       bo'yicha qidirish, maxfiy namunalar        3 ruxsat (ciphers.print / manage / see_source), «Shifrlar» menyusi.
+  54  Shifr berish rejimlari: qo'lda /        Ustun qo'shadi: customer_departments.cipher_mode, cipher_batches.source,
+      jadval bo'yicha oldindan / avtomatik;      cipher_codes (control_sample_id, label, due_at, print_count),
+      bo'lim sahifasi «Shifrlarim», kioskda      control_samples.cipher_code. lims:upgrade: portal.ciphers ruxsati,
+      yorliq, smena navbatida shifr skaneri      «Shifrlarim» menyusi. Rejalashtiruvchi: lims:shifr-tayyorla (har soat).
   Tuzatishlar: «Eritdi» + «Qaynatib eritdi» bosqichlari — shablonlarga BIR MARTALIK (lims:upgrade);
   natija kiritish (SQL Server), rollar, jami, eski fayllar va boshqalar — bazaga hech narsa.
 

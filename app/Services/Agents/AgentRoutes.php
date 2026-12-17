@@ -192,6 +192,9 @@ class AgentRoutes
             }
             $matter = $route->sample_state_id ? SampleState::whereKey($route->sample_state_id)->value('matter') : null;
             $code = trim((string) ($it['customer_code'] ?? '')) ?: $route->default_code;
+            if (class_exists(\App\Services\Ciphers\CipherModes::class)) { // [P54] avtomatik shifr: agent kodni qo'lda yozmaydi
+                $code = app(\App\Services\Ciphers\CipherModes::class)->forKiosk($deptId, trim($route->title . ($code ? " · {$code}" : ''))) ?? $code;
+            }
             $buckets[$this->effectivePoint($route) ?? 0][] = [
                 'customer_code' => $code,
                 'test_profile_id' => $route->test_profile_id,

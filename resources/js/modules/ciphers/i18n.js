@@ -1,5 +1,6 @@
 /** [Paket 53] Shifrlar va yorliqlar */
 import { i18n } from '@/i18n'
+import './modes.i18n' // [P54] shifr berish rejimlari
 
 const msgs = {
   uz: {

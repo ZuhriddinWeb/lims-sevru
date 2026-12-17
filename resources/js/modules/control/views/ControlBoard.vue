@@ -66,6 +66,18 @@ const selExpected = computed(() => selItems.value.filter((x) => x.status === 'ex
 const selRestorable = computed(() => selItems.value.filter((x) => x.status === 'skipped' || x.status === 'missed').map((x) => x.id))
 const selSkippable = computed(() => selItems.value.filter((x) => x.status === 'expected' || x.status === 'missed').map((x) => x.id))
 
+/* [P54] shifr skaneri: yorliqdagi shifr bo'yicha kutilayotgan namunani tanlash */
+const hasCiphers = computed(() => items.value.some((x) => x.cipher))
+const scanCode = ref('')
+function scan() {
+  const code = scanCode.value.trim().toUpperCase()
+  scanCode.value = ''
+  if (!code) return
+  const it = items.value.find((x) => (x.cipher ?? '').toUpperCase() === code)
+  if (!it) { ui.error(t('cmode.scanNotFound')); return }
+  if (it.status === 'expected' && !selected.value.includes(it.id)) selected.value.push(it.id)
+}
+
 function toggleItem(it) {
   if (!canReceive.value) return
   const i = selected.value.indexOf(it.id)
@@ -133,6 +145,12 @@ const countClass = { expected: 'text-ink', late: 'text-warn-dark', received: 'te
             <option v-for="s in ctx.shifts" :key="s.id" :value="s.id">{{ s.name }} ({{ s.start_time.slice(0, 5) }}–{{ s.end_time.slice(0, 5) }})</option>
           </select>
         </div>
+        <form v-if="canReceive && hasCiphers" class="flex items-end gap-2" @submit.prevent="scan" data-scan>
+          <div>
+            <label class="field-label">{{ t('cmode.scan') }}</label>
+            <input v-model="scanCode" class="field-input w-44 font-mono" autocomplete="off">
+          </div>
+        </form>
         <button class="btn-outline" @click="toNow">{{ t('cboard.now') }}</button>
         <button class="btn-ghost btn-icon" :title="t('cboard.now')" @click="load()"><RefreshCw :size="16" /></button>
         <div v-if="board" class="ml-auto flex flex-wrap gap-4 text-[13px]">
@@ -165,6 +183,7 @@ const countClass = { expected: 'text-ink', late: 'text-warn-dark', received: 'te
               <div v-for="it in s.items" :key="it.id" class="rounded-lg border px-2 py-1 text-[12.5px] leading-tight" :class="chipClass(it)"
                 :title="[it.point_name, it.elements.join(', '), it.skip_reason].filter(Boolean).join(' · ')" :data-item="it.id" @click="toggleItem(it)">
                 <div class="font-mono font-semibold">{{ it.point }}</div>
+                <div v-if="it.cipher && !it.sample_id" class="font-mono text-[11px] opacity-80">{{ it.cipher }}</div>
                 <div class="text-[11px] opacity-80">{{ it.elements.join(' · ') }}</div>
                 <router-link v-if="it.sample_id" :to="{ name: 'sample-detail', params: { id: it.sample_id } }" class="block font-mono text-[11px] underline" @click.stop>
                   {{ it.sample_code }} <span v-if="it.received_at">· {{ it.received_at }}</span>

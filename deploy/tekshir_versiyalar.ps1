@@ -54,17 +54,17 @@ foreach ($line in [System.IO.File]::ReadAllLines($list, $utf8)) {
     }
 }
 
-# Interfeys (public\build) - Paket 53 belgisi bo'lishi, P37 «Grafik jadvallari» bo'lmasligi kerak
+# Interfeys (public\build) - Paket 54 belgisi bo'lishi, P37 «Grafik jadvallari» bo'lmasligi kerak
 $build = 'yo''q'
 $assets = Join-Path $root 'public\build\assets'
 if (Test-Path -LiteralPath $assets) {
-    $hit = Get-ChildItem -LiteralPath $assets -Filter *.js | Select-String -SimpleMatch -Pattern 'confidentialDeptHint' -List | Select-Object -First 1
+    $hit = Get-ChildItem -LiteralPath $assets -Filter *.js | Select-String -SimpleMatch -Pattern 'kioskPrint' -List | Select-Object -First 1
     $p37 = Get-ChildItem -LiteralPath $assets -Filter *.js | Select-String -SimpleMatch -Pattern 'schedule-sheet-templates' -List | Select-Object -First 1
     if ($hit -and -not $p37) { $build = 'ok' } elseif ($p37) { $build = 'eski (Paket 37)' } else { $build = 'eski' }
 }
 Write-Host ""
 if ($build -eq 'ok') {
-    Write-Host "public\build: Paket 53 bilan yig'ilgan" -ForegroundColor Green
+    Write-Host "public\build: Paket 54 bilan yig'ilgan" -ForegroundColor Green
 } else {
     Write-Host ("public\build: {0} - lokalda npm run build, git add -f public/build, commit, push" -f $build) -ForegroundColor Red
     $bad++
